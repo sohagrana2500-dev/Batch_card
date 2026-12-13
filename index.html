@@ -249,6 +249,8 @@ main{max-width:100%;padding:22px clamp(10px,2vw,28px) 60px}
 #boot .bx p{margin:12px 0;color:#64748B}
 #boot .sp{width:38px;height:38px;border:4px solid #CBD5E1;border-top-color:#0E7490;border-radius:50%;margin:0 auto;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+tr .dupb{display:inline-flex;align-items:center;gap:6px;background:#FDE8E7;color:#B3261E;border:1px solid #F2B8B5;border-radius:8px;padding:2px 9px;font-weight:700}
+tr .dupb i{font-style:normal;font-size:11px;background:#B3261E;color:#fff;border-radius:6px;padding:0 5px}
 #net{position:fixed;left:12px;bottom:12px;z-index:50;font-size:12px;border-radius:8px;padding:0}
 #net.ok,#net.bad{padding:6px 12px;box-shadow:0 4px 14px rgba(15,27,45,.2)}
 #net.ok{background:#0B1B2E;color:#fff}#net.bad{background:#B3261E;color:#fff}
@@ -653,10 +655,14 @@ function paintSticker(){
   $('#krcv').replaceChildren(...names.map(n=>{const o=el('option');o.value=n;return o}));
   $('#k-uc').textContent=DB.uneven.length?'('+DB.uneven.length+')':'';
   const rows=DB.stickers.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  const dupN={};DB.stickers.forEach(x=>{dupN[x.batch_no]=(dupN[x.batch_no]||0)+1});
   const tb=$('#k-rows');tb.replaceChildren();
   rows.forEach(e=>{
     const pt=prioOf(e.batch_no),tr=el('tr',(pt?'r-'+pt:'')+(e.id===kFresh?' fresh':''));
-    tr.appendChild(el('td','',fmtDate(e.entry_date)));tr.appendChild(el('td','',e.batch_no));
+    tr.appendChild(el('td','',fmtDate(e.entry_date)));
+    const bt=el('td');
+    if(dupN[e.batch_no]>1){const ch=el('span','dupb',e.batch_no);ch.title='Duplicate batch - entered '+dupN[e.batch_no]+' times';ch.appendChild(el('i','','\u00d7'+dupN[e.batch_no]));bt.appendChild(ch)}else bt.textContent=e.batch_no;
+    tr.appendChild(bt);
     const s=el('td');s.appendChild(el('span','shift s'+e.shift,e.shift));tr.appendChild(s);
     tr.appendChild(el('td','',e.name));
     tr.appendChild(remarkCell(e,pt));
