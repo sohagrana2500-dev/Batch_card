@@ -254,6 +254,33 @@ tr .dupb i{font-style:normal;font-size:11px;background:#B3261E;color:#fff;border
 #net{position:fixed;left:12px;bottom:12px;z-index:50;font-size:12px;border-radius:8px;padding:0}
 #net.ok,#net.bad{padding:6px 12px;box-shadow:0 4px 14px rgba(15,27,45,.2)}
 #net.ok{background:#0B1B2E;color:#fff}#net.bad{background:#B3261E;color:#fff}
+
+/* ===== Users: permissions grouped by button/tab ===== */
+#u-perms.perms{display:block}
+.pmod{border:1px solid var(--line);margin:0 0 8px;background:#fff;border-radius:6px;overflow:hidden}
+.pmod-h{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#F1F5F9;border-bottom:1px solid var(--line);font-weight:700}
+.pmod-h .sp{flex:1}
+.pmod-h button{height:22px;padding:0 10px}
+.ptab{display:flex;gap:14px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.ptab:last-child{border-bottom:0}
+.ptab .pn{width:16px;color:var(--muted)}
+.ptab .pt{width:120px;font-weight:600}
+.ptab label{display:inline-flex;gap:5px;align-items:center;margin:0}
+td.pl{white-space:normal !important;line-height:1.5;padding-top:4px !important;padding-bottom:4px !important}
+td.pl div b{font-weight:700}
+/* view-only users: no entry row */
+body.no-be #v-entry tr.e,body.no-st #v-sticker tr.e{display:none}
+/* ===== Find Batch: Batch Card and Sticker as two sections ===== */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;align-items:start}
+.fpan{overflow:hidden;padding:0}
+.fpan h3{margin:0;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;background:#F5F7FA;border-bottom:1px solid var(--line);border-top:4px solid var(--urgent)}
+.fpan.ok h3{border-top-color:var(--ok)}
+.fpan.wait h3{border-top-color:#D99A00}
+.fpan .stt{font-weight:700}
+.fpan.ok .stt{color:var(--ok)}.fpan.no .stt{color:var(--urgent)}.fpan.wait .stt{color:#8A5A00}
+.fpan table.grid{margin:0}
+.fpan .none{padding:10px 12px;color:var(--muted)}
+@media(max-width:820px){.fgrid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header class="top">
@@ -552,7 +579,10 @@ function route(){
   const v=['find','entry','sticker','sticker-summary','priority','records','summary','users'].includes(location.hash.slice(1))&&allowed(location.hash.slice(1))?location.hash.slice(1):'home';
   MOD=v==='find'?'find':v.startsWith('sticker')?'sticker':'batch';
   document.querySelectorAll('nav a').forEach(a=>a.style.display=a.dataset.m===MOD&&allowed(a.dataset.v)?'':'none');
-  document.querySelectorAll('.tile').forEach(a=>a.style.display=allowed(a.hash.slice(1))?'':'none');
+  document.querySelectorAll('.tile').forEach(a=>{
+    const o=a.dataset.o=a.dataset.o||a.hash.slice(1),tabs=o==='entry'?MODTABS.batch:o==='sticker'?MODTABS.sticker:o==='find'?MODTABS.find:[o],first=tabs.find(allowed);
+    if(first){a.href='#'+first;a.style.display=''}else a.style.display='none';
+  });
   $('.brand').textContent=MOD==='find'?'Find Batch':MOD==='sticker'?'Sticker Batch Entry':'Batch Card Register';hdPaint(new Date());
   document.body.classList.toggle('home',v==='home');
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
@@ -616,6 +646,7 @@ bn.addEventListener('input',()=>{ack='';const b=normB(bn.value);if(!b){paintStat
 pk.addEventListener('input',()=>{const v=digits(pk.value).replace(/\D/g,'');if(v!==pk.value)pk.value=v});
 const bad=(t,f)=>{msg('#e-msg',t,'err');f.focus()};
 function save(){
+  if(!can('be'))return;
   const receiver=rec.value.trim().replace(/\s+/g,' '),batch=normB(bn.value),pkg=digits(pk.value).replace(/\D/g,'');
   if(!receiver)return bad('Enter receiver name',rec);
   if(!batch)return bad('Enter batch number',bn);
@@ -685,6 +716,7 @@ function paintSticker(){
 }
 const kbad=(t,f)=>{msg('#k-msg',t,'err');f.focus()};
 function saveSticker(){
+  if(!can('st'))return;
   const name=krec.value.trim().replace(/\s+/g,' '),batch=normB(digits(kbn.value)),extra=krm.value.trim().replace(/\s+/g,' ');
   if(!batch)return kbad('Enter batch number',kbn);
   if(!name)return kbad('Enter name',krec);
@@ -939,14 +971,29 @@ function remarkCell(e,pt){
 
 /* ---------- Users, login and permissions ---------- */
 const USERS_KEY='batchcard_users',SES_KEY='batchcard_session';
-const PERMS={be:'Batch Card: entry',be_edit:'Batch Card: edit',be_del:'Batch Card: delete',st:'Sticker: entry',st_edit:'Sticker: edit',st_del:'Sticker: delete',st_uneven:'Sticker: uneven list',pr:'Priority: view',pr_edit:'Priority: add / remove',rec:'Records & Summary: view',xl:'Excel download',find:'Find Batch'};
+const PGROUPS=[
+ {m:'Batch Card Register',view:['be_view','pr','rec','sum'],tabs:[
+  {t:'Entry',p:[['be_view','View only'],['be','Enter'],['be_edit','Edit'],['be_del','Delete']]},
+  {t:'Priority',p:[['pr','View'],['pr_edit','Add / remove']]},
+  {t:'Records',p:[['rec','View']]},
+  {t:'Summary',p:[['sum','View']]}]},
+ {m:'Sticker Batch Entry',view:['st_view','ssum'],tabs:[
+  {t:'Entry',p:[['st_view','View only'],['st','Enter'],['st_edit','Edit'],['st_del','Delete'],['st_uneven','Uneven list']]},
+  {t:'Summary',p:[['ssum','View']]}]},
+ {m:'Find Batch',view:['find'],tabs:[{t:'Find Batch',p:[['find','Search']]}]},
+ {m:'All modules',view:[],tabs:[{t:'Excel',p:[['xl','Excel download']]}]}
+];
+const PERMS={};PGROUPS.forEach(g=>g.tabs.forEach(t=>t.p.forEach(([k,l])=>PERMS[k]=g.m+' / '+t.t+': '+l)));
+const MODTABS={batch:['entry','priority','records','summary'],sticker:['sticker','sticker-summary'],find:['find']};
 function loadUsers(){return CLOUD.users}
 function saveUsers(u){CLOUD.users=u;cloudFlushSoon();return true}
 var ME=null,onOk=null,editing=null;
 const isAdmin=()=>!!(ME&&ME.admin);
-const can=k=>!!(ME&&(ME.admin||ME.perms.includes(k)));
-const VIEW_PERM={entry:'be',sticker:'st','sticker-summary':'rec',priority:'pr',records:'rec',summary:'rec',find:'find'};
-const allowed=v=>v==='home'||(v==='users'?isAdmin():can(VIEW_PERM[v]));
+function effPerms(u){const p=(u&&u.perms)||[];if(u&&u.pv===2)return p;const e=p.slice();if(p.includes('rec'))e.push('sum','ssum');return e}
+const can=k=>!!(ME&&(ME.admin||effPerms(ME).includes(k)));
+const canAny=(...k)=>k.some(can);
+const VIEW_PERM={entry:['be','be_view','be_edit','be_del'],sticker:['st','st_view','st_edit','st_del'],'sticker-summary':['ssum'],priority:['pr','pr_edit'],records:['rec'],summary:['sum'],find:['find']};
+const allowed=v=>v==='home'||(v==='users'?isAdmin():(VIEW_PERM[v]||[]).some(can));
 function ask(title,fields,done){
   $('#ed-t').textContent=title;$('#ed-err').textContent='';
   const inputs=fields.map(([label,value,type])=>{const l=el('label','',label),i=el('input');i.type=type||'text';i.value=value;i.autocomplete='off';l.appendChild(i);return l});
@@ -993,19 +1040,48 @@ $('#l-form').onsubmit=async ev=>{
 document.querySelectorAll('.logout').forEach(b=>b.onclick=()=>{try{sessionStorage.removeItem(SES_KEY)}catch(e){}location.hash='home';location.reload()});
 
 /* Users page (admin only) */
-$('#u-perms').replaceChildren(...Object.entries(PERMS).map(([k,t])=>{const l=el('label'),c=el('input');c.type='checkbox';c.value=k;l.append(c,' '+t);return l}));
+(function buildPerms(){
+  const root=$('#u-perms');root.replaceChildren();
+  PGROUPS.forEach(g=>{
+    const box=el('div','pmod'),h=el('div','pmod-h');h.appendChild(el('span','',g.m));h.appendChild(el('span','sp'));
+    const all=g.tabs.flatMap(t=>t.p.map(x=>x[0])),setTo=ks=>box.querySelectorAll('input').forEach(c=>{c.checked=ks.includes(c.value)});
+    if(g.m!=='All modules'){
+      [['All',()=>setTo(all.filter(k=>k!=='be_view'&&k!=='st_view'))],['View only',()=>setTo(g.view)],['None',()=>setTo([])]].forEach(([t,fn])=>{
+        const b=el('button','',t);b.type='button';b.onclick=fn;h.appendChild(b)});
+    }
+    box.appendChild(h);
+    g.tabs.forEach((t,i)=>{
+      const row=el('div','ptab');row.appendChild(el('span','pn',g.m==='All modules'?'':String(i+1)));row.appendChild(el('span','pt',t.t));
+      t.p.forEach(([k,l])=>{const lb=el('label'),c=el('input');c.type='checkbox';c.value=k;lb.append(c,' '+l);row.appendChild(lb)});
+      box.appendChild(row);
+    });
+    root.appendChild(box);
+  });
+  root.addEventListener('change',e=>{
+    const c=e.target;if(c.type!=='checkbox')return;
+    const set=(k,v)=>{const i=root.querySelector('input[value="'+k+'"]');if(i)i.checked=v};
+    [['be_view',['be','be_edit','be_del']],['st_view',['st','st_edit','st_del']]].forEach(([vk,acts])=>{
+      if(c.value===vk&&c.checked)acts.forEach(a=>set(a,false));
+      if(acts.includes(c.value)&&c.checked)set(vk,false);
+    });
+    if(c.value==='pr_edit'&&c.checked)set('pr',true);
+    if(c.value==='pr'&&!c.checked)set('pr_edit',false);
+  });
+})();
 function fillUser(u){
   editing=u?u.id:null;
   $('#u-id').value=u?u.id:'';$('#u-id').readOnly=!!u;$('#u-name').value=u?u.name:'';
   $('#u-pw').value='';$('#u-pw').placeholder=u?'Leave empty to keep':'';
   $('#u-active').checked=u?u.active:true;$('#u-active').disabled=!!(u&&u.admin);
-  document.querySelectorAll('#u-perms input').forEach(c=>{c.checked=!!u&&(u.admin||u.perms.includes(c.value));c.disabled=!!(u&&u.admin)});
+  const ep=u?effPerms(u):[];document.querySelectorAll('#u-perms input').forEach(c=>{c.checked=!!u&&(u.admin||ep.includes(c.value));c.disabled=!!(u&&u.admin)});document.querySelectorAll('#u-perms .pmod-h button').forEach(b=>b.disabled=!!(u&&u.admin));
 }
 function paintUsers(){
   const tb=$('#u-rows');tb.replaceChildren();if(!isAdmin())return;
   loadUsers().forEach(u=>{
-    const tr=el('tr'),what=u.admin?'Everything':u.perms.map(k=>PERMS[k]).join(', ');
-    const w=el('td','',what);w.title=what;
+    const tr=el('tr'),ep=effPerms(u),lines=[];
+    if(u.admin)lines.push(['Everything','']);
+    else{PGROUPS.forEach(g=>{const parts=[];g.tabs.forEach(t=>{const have=t.p.filter(([k])=>ep.includes(k)).map(x=>x[1]);if(have.length)parts.push(g.m==='All modules'?have.join(', '):t.t+' ('+have.join(', ')+')')});if(parts.length)lines.push([g.m+': ',parts.join(' | ')])});if(!lines.length)lines.push(['No access',''])}
+    const w=el('td','pl');lines.forEach(([a,b])=>{const d=el('div');d.appendChild(el('b','',a));d.append(b);w.appendChild(d)});w.title=lines.map(x=>x[0]+x[1]).join('\n');
     tr.append(el('td','',u.id),el('td','',u.name),w,el('td','',u.active?'Active':'Off'));
     const a=el('td');a.appendChild(editBtn(()=>{fillUser(u);msg('#u-msg','')}));
     if(!u.admin){const d=el('button','del','Delete');d.onclick=()=>{
@@ -1025,7 +1101,7 @@ $('#u-form').onsubmit=async ev=>{
   if((!u||pw)&&pw.length<4)return msg('#u-msg','Password needs at least 4 characters','err');
   if(!u){u={id,admin:false};users.push(u)}
   u.name=name;if(pw)u.pass=await hashPw(id,pw);u.active=u.admin||$('#u-active').checked;
-  u.perms=u.admin?[]:[...document.querySelectorAll('#u-perms input:checked')].map(c=>c.value);
+  u.perms=u.admin?[]:[...document.querySelectorAll('#u-perms input:checked')].map(c=>c.value);u.pv=2;
   if(!saveUsers(users))return msg('#u-msg','Could not save','err');
   if(ME.id===id){ME=u;applyUser()}
   fillUser(null);paintUsers();msg('#u-msg','Saved: '+id,'ok');
@@ -1071,21 +1147,27 @@ function editSticker(id){
 let asked=[];
 const bkey=s=>normB(digits(s||''));
 const when=e=>fmtDate(e.entry_date)+', '+time12(new Date(e.created_at))+', Shift '+e.shift;
+function fpanel(title,rows,cols,okTxt,noTxt,state){
+  const p=el('div','card fpan '+state),h=el('h3');h.appendChild(el('span','',title+(rows.length?' ('+rows.length+')':'')));h.appendChild(el('span','stt',rows.length?okTxt:noTxt));p.appendChild(h);
+  if(!rows.length){p.appendChild(el('div','none','No '+title+' entry found'));return p}
+  const sc=el('div','scroll'),t=el('table','grid'),th=el('thead'),hr=el('tr');
+  cols.forEach(([n,,c])=>{const x=el('th',c||'',n);hr.appendChild(x)});th.appendChild(hr);t.appendChild(th);
+  const tb=el('tbody');rows.forEach(e=>{const tr=el('tr');cols.forEach(([,f,c])=>tr.appendChild(el('td',c||'',f(e))));tb.appendChild(tr)});
+  t.appendChild(tb);sc.appendChild(t);p.appendChild(sc);return p;
+}
 function paintFind(){
   const box=$('#q-res');box.replaceChildren();
   asked.forEach(b=>{
-    const got=DB.entries.filter(e=>bkey(e.batch_no)===b),st=DB.stickers.filter(e=>bkey(e.batch_no)===b);
-    const c=el('div','card res '+(st.length?'done':got.length?'wait':'no'));
+    const got=DB.entries.filter(e=>bkey(e.batch_no)===b).reverse(),st=DB.stickers.filter(e=>bkey(e.batch_no)===b).reverse();
+    const wrap=el('div'),c=el('div','card res '+(st.length?'done':got.length?'wait':'no'));
     c.appendChild(el('h2','',b+': '+(st.length?'Sticker printed':got.length?'Received, sticker NOT printed':'NOT received yet')));
-    const g=got[got.length-1],k=st[st.length-1];
-    c.appendChild(el('p','',g?'Received: '+when(g)+', by '+g.receiver+', PKG '+g.pkg_qty+(got.length>1?' ('+got.length+' entries, latest shown)':''):'No Batch Card entry found'));
-    if(k){
-      c.appendChild(el('p','','Sticker: '+when(k)+', by '+k.name+(st.length>1?' ('+st.length+' entries, latest shown)':'')));
-      if(k.remarks)c.appendChild(el('p','','Remarks: '+k.remarks));
-    }
     const pr=DB.priority.filter(p=>bkey(p.batch)===b).pop();
     if(pr){const t=el('p');t.appendChild(el('span','tag '+pr.type,STAT[pr.type]));c.appendChild(t)}
-    box.appendChild(c);
+    wrap.appendChild(c);
+    const g=el('div','fgrid');
+    g.appendChild(fpanel('Batch Card',got,[['Date',e=>fmtDate(e.entry_date)],['Shift',e=>e.shift],['Time',e=>time12(new Date(e.created_at))],['Receiver',e=>e.receiver],['PKG',e=>e.pkg_qty,'num']],'Received','Not received',got.length?'ok':'no'));
+    g.appendChild(fpanel('Sticker',st,[['Date',e=>fmtDate(e.entry_date)],['Shift',e=>e.shift],['Time',e=>time12(new Date(e.created_at))],['Name',e=>e.name],['Remarks',e=>e.remarks||'']],'Printed','Not printed',st.length?'ok':got.length?'wait':'no'));
+    wrap.appendChild(g);box.appendChild(wrap);
   });
 }
 function findBatch(){
@@ -1102,9 +1184,9 @@ function paintHome(){
   $('#h-greet').textContent=ME?g+', '+ME.name:'Welcome to EPR Sistem';
   const rows=DB.entries,nl=[];
   const st=[];
-  if(can('be')||can('rec'))st.push(['Total batch cards',rows.length],['Total PKG received',rows.reduce((a,e)=>a+e.pkg_qty,0)]);
-  if(can('st')||can('rec'))st.push(['Total stickers',DB.stickers.length]);
-  if(can('be')||can('rec')||can('pr'))st.push(['Total urgent',DB.priority.filter(p=>p.type==='urgent').length]);
+  if(canAny('be','be_view','be_edit','be_del','rec','sum'))st.push(['Total batch cards',rows.length],['Total PKG received',rows.reduce((a,e)=>a+e.pkg_qty,0)]);
+  if(canAny('st','st_view','st_edit','st_del','ssum','rec'))st.push(['Total stickers',DB.stickers.length]);
+  if(canAny('be','be_view','be_edit','be_del','rec','sum','pr','pr_edit'))st.push(['Total urgent',DB.priority.filter(p=>p.type==='urgent').length]);
   const box=$('#h-stats');box.replaceChildren();
   st.forEach(([k,v])=>{const c=el('div','h-stat');c.appendChild(el('b','',v));c.appendChild(el('span','',k));box.appendChild(c)});
 }
