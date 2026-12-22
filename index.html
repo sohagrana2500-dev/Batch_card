@@ -306,6 +306,12 @@ body.locked #bg-img{display:none!important}
 .h-img-act button{box-shadow:0 4px 12px rgba(15,27,45,.25)}
 @media(max-width:760px){.h-body{grid-template-columns:1fr}.h-body .menu{flex-direction:row;flex-wrap:wrap}.h-body .menu a.tile{flex:1 1 200px}.h-main{min-height:0}}
 
+.tag.old{background:#6D28D9;color:#fff}
+tr.r-old td:first-child{box-shadow:inset 5px 0 0 #6D28D9}tr.r-old td{background:#F7F3FF}
+.pbox.old{border-top:5px solid #6D28D9}.cp .pbox.old{border-top-width:3px}.pill.old{background:#EDE4FF;color:#5B21B6}
+.flag.old{display:block;background:#6D28D9;color:#fff;animation:blink .8s ease-in-out 4}.sig.old{background:#6D28D9;color:#fff}
+#v-priority .two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+
 /* ===== Loading Schedule module ===== */
 .ic.e{background:linear-gradient(135deg,#C2410C,#FB923C)}
 body.mod-loading main{max-width:none;padding:0}
@@ -469,6 +475,8 @@ body.mod-loading main{max-width:none;padding:0}
    <div class="list" id="p-l-urgent"></div></div>
   <div class="card pbox debunia"><h2 style="color:var(--deb)">Debonair <span id="p-c-debunia" class="muted"></span></h2>
    <div class="list" id="p-l-debunia"></div></div>
+  <div class="card pbox old"><h2 style="color:#6D28D9">Old <span id="p-c-old" class="muted"></span></h2>
+   <div class="list" id="p-l-old"></div></div>
  </div>
  <div id="p-msg" class="msg" role="status"></div>
 </section>
@@ -1051,7 +1059,7 @@ init();render();
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const pad=n=>String(n).padStart(2,'0');
-const STAT={urgent:'Urgent',debunia:'Debonair'};
+const STAT={urgent:'Urgent',debunia:'Debonair',old:'Old'};
 const fmtDate=iso=>{const p=(iso||'').split('-');return p.length==3?p[2]+'-'+p[1]+'-'+p[0]:''};
 const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const time12=d=>{let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;return pad(h)+':'+pad(d.getMinutes())+' '+ap};
@@ -1254,9 +1262,9 @@ function paintChips(){
     const b=el('button','chip'+(view===v?' on':''),t);b.onclick=()=>{view=v;paintChips();loadEntries()};box.appendChild(b)});
 }
 function summary(box,rows){
-  const pkg=rows.reduce((a,r)=>a+r.pkg_qty,0),u=rows.filter(r=>r.status==='urgent').length,d=rows.filter(r=>r.status==='debunia').length;
+  const pkg=rows.reduce((a,r)=>a+r.pkg_qty,0),u=rows.filter(r=>r.status==='urgent').length,d=rows.filter(r=>r.status==='debunia').length,o=rows.filter(r=>r.status==='old').length;
   box.replaceChildren();
-  [['Total Cards',rows.length],['Total PKG',pkg],['Urgent',u],['Debonair',d]].forEach(([k,v])=>{const s=el('span');s.append(k+': ');s.appendChild(el('b','',v));box.appendChild(s)});
+  [['Total Cards',rows.length],['Total PKG',pkg],['Urgent',u],['Debonair',d],['Old',o]].forEach(([k,v])=>{const s=el('span');s.append(k+': ');s.appendChild(el('b','',v));box.appendChild(s)});
 }
 function loadEntries(){
   const rows=DB.entries.filter(e=>e.entry_date===NOW.date&&(!view||e.shift===view)).map(withStatus).sort((a,b)=>b.shift.localeCompare(a.shift)||b.serial-a.serial);
@@ -1524,7 +1532,7 @@ $('#ks-xlsx').onclick=()=>{
 /* ---------- Priority lists (Urgent / Debonair) ---------- */
 function loadPriority(){
   $('#x-name').textContent=DB.prFile||'';
-  ['urgent','debunia'].forEach(t=>{
+  ['urgent','debunia','old'].forEach(t=>{
     const box=$('#p-l-'+t);box.replaceChildren();
     const mine=DB.priority.filter(p=>p.type===t).sort((a,b)=>a.batch.localeCompare(b.batch));
     $('#p-c-'+t).textContent=mine.length?'('+mine.length+')':'';
@@ -1536,6 +1544,7 @@ function loadPriority(){
 const sheetType=n=>{const l=n.toLowerCase();
   if(/urgent/.test(l))return'urgent';
   if(/debonair|debunia/.test(l))return'debunia';
+  if(/\bold\b/.test(l))return'old';
   return''};
 function locate(rows,w){
   for(let r=0;r<Math.min(rows.length,20);r++)for(let c=0;c<w;c++)
@@ -1557,11 +1566,11 @@ $('#x-file').onchange=e=>{
       const w=rows.reduce((a,x)=>Math.max(a,x.length),0),loc=locate(rows,w),out=agg[t]=agg[t]||[],seen=new Set(out);
       rows.slice(loc.hdr+1).forEach(row=>{const b=normB(String(row[loc.col]==null?'':row[loc.col]));if(b&&/\d/.test(b)&&!seen.has(b)){seen.add(b);out.push(b)}});
     });
-    if(!agg.urgent&&!agg.debunia){msg('#x-msg','No sheet named Urgent or Debonair found','err');return}
+    if(!agg.urgent&&!agg.debunia&&!agg.old){msg('#x-msg','No sheet named Urgent, Debonair or Old found','err');return}
     DB.priority=[];
-    ['debunia','urgent'].forEach(t=>{if(agg[t])addPriority('',t,agg[t].join('\n'),true)});
+    ['old','debunia','urgent'].forEach(t=>{if(agg[t])addPriority('',t,agg[t].join('\n'),true)});
     DB.prFile=f.name;persist();
-    msg('#x-msg','New list loaded (old list removed): Urgent '+(agg.urgent||[]).length+', Debonair '+(agg.debunia||[]).length,'ok');
+    msg('#x-msg','New list loaded (old list removed): Urgent '+(agg.urgent||[]).length+', Debonair '+(agg.debunia||[]).length+', Old '+(agg.old||[]).length,'ok');
     render();
   }catch(x){msg('#x-msg','Could not read the file','err')}e.target.value=''};
   r.readAsArrayBuffer(f);
@@ -1600,7 +1609,7 @@ function saveXlsx(name,sheet,aoa,widths,filter){
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);XLSX.writeFile(wb,name);
 }
 $('#f-xlsx').onclick=()=>{
-  const lab={urgent:'Urgent',debunia:'Debonair','':''};
+  const lab={urgent:'Urgent',debunia:'Debonair',old:'Old','':''};
   const aoa=[['Serial','Date','Shift','Receiver Name','Batch No','PKG','Status','Time']];
   queryEntries(filt()).forEach(e=>aoa.push([e.serial,fmtDate(e.entry_date),e.shift,e.receiver,e.batch_no,e.pkg_qty,lab[e.status],time12(new Date(e.created_at))]));
   saveXlsx('Records_'+stamp()+'.xlsx','Records',aoa,[9,12,7,22,16,8,10,10],true);
@@ -1660,7 +1669,7 @@ function flag(b){
 kbn.addEventListener('input',()=>flag(kbn.value));
 
 /* ---------- Remarks: U/D sign and editing (automatic words stay locked) ---------- */
-const SIG={urgent:'U',debunia:'D'};
+const SIG={urgent:'U',debunia:'D',old:'O'};
 const isAuto=x=>x===UNEVEN_TXT||x==='REPRINT';
 function remarkCell(e,pt){
   const td=el('td','rm'),parts=e.remarks?e.remarks.split(' | '):[];
