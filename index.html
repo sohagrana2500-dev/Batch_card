@@ -151,7 +151,7 @@ body.locked #login{display:flex}body.locked .top,body.locked main{display:none}
 body.no-xl #k-xlsx,body.no-xl #ks-xlsx,body.no-xl #f-xlsx,body.no-xl #s-xlsx{display:none}
 body.no-pr_edit #v-priority textarea,body.no-pr_edit #v-priority button[data-type],body.no-pr_edit #v-priority button[data-clear],body.no-pr_edit #v-priority .pill button,body.no-pr_edit #x-pick{display:none}
 body.no-st_uneven #k-ut,body.no-st_uneven #k-uadd,body.no-st_uneven #k-uclr{display:none}
-body.no-admin #b-save,body.no-admin #b-load{display:none}
+body.no-admin #ar-box,body.no-admin #b-save,body.no-admin #b-load{display:none}
 /* ===== Professional theme ===== */
 :root{--bg:#F1F4F8;--ink:#0F1B2D;--muted:#64748B;--line:#DDE3EA;--line2:#EDF1F5;--accent:#0E7490;--navy:#0B1B2E;--navy2:#14416B;--shadow:0 1px 2px rgba(15,27,45,.05),0 8px 24px rgba(15,27,45,.06);--logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5v8l9 5 9-5z'/%3E%3Cpath d='M3 8l9 5 9-5M12 13v8'/%3E%3C/svg%3E")}
 body{min-height:100vh;background:radial-gradient(1100px 420px at 90% -8%,#D6E8F1 0,transparent 62%) no-repeat fixed,var(--bg);font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
@@ -335,7 +335,7 @@ body.mod-loading main{max-width:none;padding:0}
 <dialog id="ed"><form method="dialog" id="ed-form"><h2 id="ed-t"></h2><div id="ed-f"></div><div id="ed-err" class="msg err"></div>
 <button class="pri" id="ed-ok" style="background:#1E7A46;color:#fff">OK</button> <button type="button" id="ed-no">Cancel</button></form></dialog>
 <div id="login"><aside class="l-brand">
- <div class="l-logo"><i></i>EPR Sistem</div>
+ <div class="l-logo"><i></i>EPR System</div>
  <div class="l-hero"><h2>Every batch, tracked with confidence.</h2><p>One secure workspace for receiving, labelling and finding batches across every shift.</p>
   <ul class="l-feats"><li>Batch Card Register with urgent and debonair alerts</li><li>Sticker entry with reprint and uneven detection</li><li>Instant batch lookup and shift summaries</li><li>Role-based access with admin control</li></ul></div>
  <div class="l-foot">Secure sign-in &middot; Sohag Rana's data is stored in the online cloud and shared across all computers.</div>
@@ -353,7 +353,7 @@ body.mod-loading main{max-width:none;padding:0}
 
 <section id="v-home">
  <div class="home-wrap">
-  <div class="h-hero"><div><h1 id="h-greet">Welcome to EPR Sistem</h1><p>Batch card and sticker management</p></div>
+  <div class="h-hero"><div><h1 id="h-greet">Welcome to EPR System</h1><p>Batch card and sticker management</p></div>
    <div class="who"><span class="who-name"></span><button type="button" class="logout">Logout</button></div></div>
   <div class="h-body"><div class="menu"><a class="tile" href="#entry"><span class="ic a"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 011 1v1H8V5a1 1 0 011-1z"/><path d="M8 6H6a1 1 0 00-1 1v13a1 1 0 001 1h12a1 1 0 001-1V7a1 1 0 00-1-1h-2"/><path d="M9 12h6M9 16h4"/></svg></span>Batch Card Register<small>Log received batch cards, track PKG and priorities.</small></a><a class="tile" href="#sticker"><span class="ic b"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12l-8 8-9-9V4h7z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg></span>Sticker Batch Entry<small>Record sticker batches with reprint and uneven alerts.</small></a><a class="tile" href="#find"><span class="ic c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>Find Batch<small>Check where any batch stands in seconds.</small></a><a class="tile" href="#loading"><span class="ic e"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>Loading Schedule<small>Plan yarn delivery: vehicles, crew and loading order.</small></a><a class="tile" href="#users"><span class="ic d"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14a6.5 6.5 0 013.5 6"/></svg></span>Users<small>Manage accounts and permissions.</small></a></div><div class="h-main"><div class="h-img" id="h-img" style="display:none"><img id="h-img-el" alt="" style="display:none"><div class="h-img-ph" id="h-img-ph">No background image yet</div><div class="h-img-act" id="h-img-act" style="display:none"><button type="button" id="h-img-add" class="pri">Add image</button><button type="button" id="h-img-del">Remove</button></div></div><input type="file" id="h-img-file" accept="image/*" style="display:none"><div class="h-panel-t">Overview</div><div class="h-stats" id="h-stats"></div></div></div>
 </div>
@@ -410,6 +410,12 @@ body.mod-loading main{max-width:none;padding:0}
   <div style="flex:1"><h1 style="margin:0">Sticker Batch Entry</h1></div>
   <button id="k-xlsx">Download Excel</button>
  </div>
+ <div class="card pbox" id="ar-box" style="margin-bottom:12px">
+  <h2>Admin: Add old data from Excel</h2>
+  <div class="muted" style="font-size:14px">Sheet "All Database" (.xlsb / .xlsx). Dates found in the file replace the same dates in the archive.</div>
+  <p><label>From date (empty = all) <input type="date" id="ar-from"></label> <input type="file" id="ar-file" accept=".xlsb,.xlsx,.xlsm"> <button type="button" id="ar-go">Upload</button></p>
+  <div id="ar-msg" class="msg" role="status"></div>
+ </div>
  <div id="k-flag" class="flag" role="alert"></div>
  <div class="card"><div class="scroll">
   <table class="grid">
@@ -441,15 +447,13 @@ body.mod-loading main{max-width:none;padding:0}
 
 <section id="v-sticker-summary" class="cp">
  <div class="filters card">
-  <label>From<input type="date" id="ks-from"></label>
-  <label>To<input type="date" id="ks-to"></label>
   <label>Name<input type="text" id="ks-rec" style="width:130px"></label>
   <button class="pri" id="ks-go">Show</button>
   <button id="ks-xlsx">Download Excel</button>
  </div>
  <div class="card" style="width:fit-content;max-width:100%"><div class="scroll">
   <table class="grid" style="width:auto;min-width:640px">
-   <thead><tr><th>Date</th><th>Name</th><th class="num">Batches</th><th class="num">Uneven</th><th class="num">Reprint</th><th class="num">A</th><th class="num">B</th><th class="num">C</th></tr></thead>
+   <thead><tr><th>Name</th><th class="num">Batches</th><th class="num">Uneven</th><th class="num">Reprint</th><th class="num">A</th><th class="num">B</th><th class="num">C</th></tr></thead>
    <tbody id="ks-rows"></tbody>
   </table></div>
   <div id="ks-empty" class="empty" style="display:none">No data</div>
@@ -471,8 +475,6 @@ body.mod-loading main{max-width:none;padding:0}
 
 <section id="v-records" class="cp">
  <div class="filters card">
-  <label>From<input type="date" id="f-from"></label>
-  <label>To<input type="date" id="f-to"></label>
   <label>Shift<select id="f-shift"><option value="">All</option><option>A</option><option>B</option><option>C</option></select></label>
   <label>Receiver<input type="text" id="f-rec" style="width:130px"></label>
   <label>Batch No<input type="text" id="f-bn" style="width:120px"></label>
@@ -496,15 +498,13 @@ body.mod-loading main{max-width:none;padding:0}
 
 <section id="v-summary" class="cp">
  <div class="filters card">
-  <label>From<input type="date" id="s-from"></label>
-  <label>To<input type="date" id="s-to"></label>
   <label>Receiver<input type="text" id="s-rec" style="width:130px"></label>
   <button class="pri" id="s-go">Show</button>
   <button id="s-xlsx">Download Excel</button>
  </div>
  <div class="card" style="width:fit-content;max-width:100%"><div class="scroll">
   <table class="grid" style="width:auto;min-width:560px">
-   <thead><tr><th>Date</th><th>Receiver</th><th class="num">Total PKG</th><th class="num">Batches</th></tr></thead>
+   <thead><tr><th>Receiver</th><th class="num">Total PKG</th><th class="num">Batches</th></tr></thead>
    <tbody id="s-rows"></tbody>
   </table></div>
   <div id="s-empty" class="empty" style="display:none">No data</div>
@@ -1095,12 +1095,12 @@ function askDelete(e){
 function lastOfBatch(b){for(let i=DB.entries.length-1;i>=0;i--)if(DB.entries[i].batch_no===b)return DB.entries[i];return null}
 function queryEntries(f){
   return DB.entries.filter(e=>(!f.from||e.entry_date>=f.from)&&(!f.to||e.entry_date<=f.to)&&(!f.shift||e.shift===f.shift)
-    &&(!f.receiver||e.receiver.toLowerCase().includes(f.receiver.toLowerCase()))&&(!f.batch||e.batch_no.includes(normB(f.batch)))).map(withStatus)
+    &&(!f.receiver||e.receiver.toLowerCase().includes(f.receiver.toLowerCase()))&&(!f.batch||e.batch_no.includes(normB(digits(f.batch))))).map(withStatus)
     .sort((a,b)=>a.entry_date.localeCompare(b.entry_date)||a.shift.localeCompare(b.shift)||a.serial-b.serial);
 }
 function addPriority(date,type,text,replace){
   if(replace)DB.priority=DB.priority.filter(p=>p.type!==type);
-  const list=[];text.split(/[\n\r,;\t]+/).forEach(x=>{const b=normB(x);if(b&&!list.includes(b))list.push(b)});
+  const list=[];text.split(/[\n\r,;\t]+/).forEach(x=>{const b=normB(digits(x));if(b&&!list.includes(b))list.push(b)});
   list.forEach(b=>{const p=DB.priority.find(p=>p.batch===b);if(p)p.type=type;else DB.priority.push({id:newId(),date:'',batch:b,type})});
   persist();return list.length;
 }
@@ -1234,6 +1234,7 @@ function route(){
   if(v==='entry')setTimeout(()=>($('#e-rec').value?$('#e-bn'):$('#e-rec')).focus(),0);
   if(v==='sticker')setTimeout(()=>($('#k-rec').value?$('#k-bn'):$('#k-rec')).focus(),0);
   render();
+  if(v.startsWith('sticker'))arLoadMonth();
 }
 function render(){if(!NOW)return;paintEntryRow();loadEntries();paintSticker();loadStickerSummary();loadPriority();loadRecords();loadSummary();paintFind()}
 window.addEventListener('hashchange',route);
@@ -1285,12 +1286,12 @@ function checkBatch(b){
   else if($('#e-msg').classList.contains('warn'))msg('#e-msg','');
   return prev;
 }
-bn.addEventListener('input',()=>{ack='';const b=normB(bn.value);if(!b){paintStatus('');msg('#e-msg','');return}checkBatch(b)});
+bn.addEventListener('input',()=>{ack='';const b=normB(digits(bn.value));if(!b){paintStatus('');msg('#e-msg','');return}checkBatch(b)});
 pk.addEventListener('input',()=>{const v=digits(pk.value).replace(/\D/g,'');if(v!==pk.value)pk.value=v});
 const bad=(t,f)=>{msg('#e-msg',t,'err');f.focus()};
 function save(){
   if(!can('be'))return;
-  const receiver=rec.value.trim().replace(/\s+/g,' '),batch=normB(bn.value),pkg=digits(pk.value).replace(/\D/g,'');
+  const receiver=rec.value.trim().replace(/\s+/g,' '),batch=normB(digits(bn.value)),pkg=digits(pk.value).replace(/\D/g,'');
   if(!receiver)return bad('Enter receiver name',rec);
   if(!batch)return bad('Enter batch number',bn);
   if(!pkg||+pkg<1)return bad('Enter PKG quantity',pk);
@@ -1329,7 +1330,7 @@ function paintSticker(){
   $('#krcv').replaceChildren(...names.map(n=>{const o=el('option');o.value=n;return o}));
   $('#k-uc').textContent=DB.uneven.length?'('+DB.uneven.length+')':'';
   const rows=DB.stickers.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
-  const dupN={};DB.stickers.forEach(x=>{dupN[x.batch_no]=(dupN[x.batch_no]||0)+1});
+  const dupN={};DB.stickers.concat(ARCM).forEach(x=>{dupN[x.batch_no]=(dupN[x.batch_no]||0)+1});
   const tb=$('#k-rows');tb.replaceChildren();
   rows.forEach(e=>{
     const pt=prioOf(e.batch_no),tr=el('tr',(pt?'r-'+pt:'')+(e.id===kFresh?' fresh':''));
@@ -1352,20 +1353,40 @@ function paintSticker(){
     else if(can('st_del')&&Date.now()<until){d.dataset.until=until;a.appendChild(d)}
     tr.appendChild(a);tb.appendChild(tr);
   });
-  $('#k-empty').style.display=rows.length?'none':'block';
+  ARCM.slice(0,arShow).forEach(e=>{
+    const pt=prioOf(e.batch_no),tr=el('tr',pt?'r-'+pt:'');
+    const bt=el('td');
+    if(dupN[e.batch_no]>1){const ch=el('span','dupb',e.batch_no);ch.title='Duplicate batch - entered '+dupN[e.batch_no]+' times';ch.appendChild(el('i','','\u00d7'+dupN[e.batch_no]));bt.appendChild(ch)}else bt.textContent=e.batch_no;
+    const sh=el('td');sh.appendChild(el('span','shift s'+e.shift,e.shift));
+    tr.append(el('td','',fmtDate(e.entry_date)),bt,sh,el('td','',e.name),el('td','',e.remarks),el('td','muted',e.time),el('td'));
+    tb.appendChild(tr);
+  });
+  if(ARCM.length>arShow){
+    const tr=el('tr'),td=el('td','mid'),b=el('button','','Show more ('+(ARCM.length-arShow)+' left)');
+    td.colSpan=7;b.onclick=()=>{arShow+=1000;paintSticker()};td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
+  }
+  const all=rows.concat(ARCM);
+  $('#k-empty').style.display=all.length?'none':'block';
   const box=$('#k-stats');box.replaceChildren();
-  [['Total Batches',rows.length],['A',rows.filter(r=>r.shift==='A').length],['B',rows.filter(r=>r.shift==='B').length],['C',rows.filter(r=>r.shift==='C').length],['Uneven',rows.filter(r=>r.remarks.startsWith(UNEVEN_TXT)).length],['Reprint',rows.filter(r=>/REPRINT/.test(r.remarks)).length]]
+  [['Total Batches',all.length],['A',all.filter(r=>r.shift==='A').length],['B',all.filter(r=>r.shift==='B').length],['C',all.filter(r=>r.shift==='C').length],['Uneven',all.filter(r=>r.remarks.startsWith(UNEVEN_TXT)).length],['Reprint',all.filter(r=>/REPRINT/.test(r.remarks)).length]]
     .forEach(([k,v])=>{const sp=el('span');sp.append(k+': ');sp.appendChild(el('b','',v));box.appendChild(sp)});
 }
 const kbad=(t,f)=>{msg('#k-msg',t,'err');f.focus()};
-function saveSticker(){
+let kBusy=false;
+async function saveSticker(){
+  if(kBusy)return;
   if(!can('st'))return;
   const name=krec.value.trim().replace(/\s+/g,' '),batch=normB(digits(kbn.value)),extra=krm.value.trim().replace(/\s+/g,' ');
   if(!batch)return kbad('Enter batch number',kbn);
   if(!name)return kbad('Enter name',krec);
-  const prev=lastSticker(batch);let re=false;
+  let prev=lastSticker(batch),re=false;
+  if(!prev){
+    kBusy=true;
+    try{prev=(await arFind(batch))[0]}catch(e){console.error(e);if(!confirm('Old data could not be checked for duplicates. Save anyway?'))return}
+    finally{kBusy=false}
+  }
   if(prev){
-    if(!confirm('Duplicate batch! '+batch+' was already entered by '+prev.name+' ('+fmtDate(prev.entry_date)+', Shift '+prev.shift+', '+time12(new Date(prev.created_at))+').\n\nIs this a genuine REPRINT?\nOK = keep as REPRINT, Cancel = cancel this entry')){
+    if(!confirm('Duplicate batch! '+batch+' was already entered by '+prev.name+' ('+fmtDate(prev.entry_date)+', Shift '+prev.shift+(prev.created_at?', '+time12(new Date(prev.created_at)):prev.time?', '+prev.time:'')+').\n\nIs this a genuine REPRINT?\nOK = keep as REPRINT, Cancel = cancel this entry')){
       msg('#k-msg','Duplicate batch '+batch+' cancelled','warn');kbn.value='';kbn.focus();return}
     re=true;
   }
@@ -1392,38 +1413,101 @@ $('#k-uadd').onclick=()=>{
   clearTimeout(t);b.classList.remove('sure');b.textContent='Clear All';DB.uneven=[];persist();msg('#k-umsg','Uneven list cleared','ok');paintSticker()}})();
 $('#k-xlsx').onclick=()=>{
   const aoa=[['DATE','BATCH','SHIFT','NAME','REMARKS','TIME']];
-  DB.stickers.slice().sort((a,b)=>a.created_at.localeCompare(b.created_at))
-    .forEach(e=>aoa.push([fmtDate(e.entry_date),e.batch_no,e.shift,e.name,[SIG[prioOf(e.batch_no)],e.remarks].filter(Boolean).join(' | '),time12(new Date(e.created_at))]));
+  ARCM.slice().reverse().concat(DB.stickers.slice().sort((a,b)=>a.created_at.localeCompare(b.created_at)))
+    .forEach(e=>aoa.push([fmtDate(e.entry_date),e.batch_no,e.shift,e.name,[SIG[prioOf(e.batch_no)],e.remarks].filter(Boolean).join(' | '),e.created_at?time12(new Date(e.created_at)):e.time]));
   saveXlsx('Sticker_'+stamp()+'.xlsx','Data',aoa,[12,12,7,16,34,10],true);
 };
 
 
+/* ---------- Sticker archive (old Excel data, kept on the server only) ---------- */
+const ARC={};
+const arRow=x=>({entry_date:x.entry_date,batch_no:x.batch_no,shift:x.shift,name:x.name,remarks:x.remarks,time:x.entry_time});
+async function arFind(b){
+  const{data,error}=await sb.from('sticker_archive').select('*').eq('batch_no',b).order('entry_date',{ascending:false}).limit(50);
+  if(error)throw error;return data.map(arRow);
+}
+let ARCM=[],arShow=500,arBusy=false;
+async function arLoadMonth(){
+  if(arBusy)return;arBusy=true;
+  try{
+    const from=sShiftDate(new Date()).date.slice(0,7)+'-01',out=[];
+    for(let i=0;;i+=1000){
+      const{data,error}=await sb.from('sticker_archive').select('*').gte('entry_date',from).order('id').range(i,i+999);
+      if(error)throw error;out.push(...data);if(data.length<1000)break;
+    }
+    ARCM=out.map(arRow).reverse().sort((a,b)=>b.entry_date.localeCompare(a.entry_date));
+    paintSticker();loadStickerSummary();
+  }catch(e){console.error(e);msg('#k-msg','Could not load the uploaded data. Refresh to try again.','err')}
+  finally{arBusy=false}
+}
+function arParse(rows,from){
+  const days=new Map();let skipped=0;
+  const h=rows.findIndex(x=>x.some(v=>String(v).trim().toUpperCase()==='BATCH'));
+  if(h<0)throw new Error('BATCH column not found');
+  const col=n=>rows[h].findIndex(v=>String(v).trim().toUpperCase()===n);
+  const[cd,cb,cs,cn,cr,ct]=['DATE','BATCH','SHIFT','NAME','REMARKS','TIME'].map(col);
+  if(cd<0)throw new Error('DATE column not found');
+  for(const x of rows.slice(h+1)){
+    const d=x[cd],b=normB(digits(String(x[cb]??'')));
+    if(!b&&!d)continue;
+    if(!b||typeof d!=='number'){skipped++;continue}
+    const day=new Date(Math.round((Math.floor(d)-25569)*864e5)).toISOString().slice(0,10);
+    if(from&&day<from)continue;
+    const t=x[ct];let time='';
+    if(typeof t==='number'){const m=Math.floor((t%1)*1440+.001);time=time12(new Date(2000,0,1,Math.floor(m/60),m%60))}
+    if(!days.has(day))days.set(day,[]);
+    days.get(day).push({entry_date:day,batch_no:b,shift:String(x[cs]??'').trim().toUpperCase(),name:String(x[cn]??'').trim(),remarks:String(x[cr]??'').trim(),entry_time:time});
+  }
+  return{days,skipped};
+}
+const arLib=()=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel library did not load'));document.head.appendChild(s)});
+$('#ar-go').onclick=async()=>{
+  if(!isAdmin())return;
+  const f=$('#ar-file').files[0],btn=$('#ar-go');
+  if(!f)return msg('#ar-msg','Choose the Excel file first','err');
+  btn.disabled=true;let done=0;
+  const stop=e=>{e.preventDefault();e.returnValue=''};
+  try{
+    msg('#ar-msg','Reading file... a large file can take a minute and the page may freeze.','warn');
+    await arLib();
+    const buf=await f.arrayBuffer();await new Promise(k=>setTimeout(k,100));
+    const wb=XLSX.read(buf,{type:'array',dense:true,sheets:'All Database'});
+    const ws=wb.Sheets['All Database'];if(!ws)throw new Error('Sheet "All Database" not found');
+    const{days,skipped}=arParse(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),$('#ar-from').value);
+    const total=[...days.values()].reduce((a,x)=>a+x.length,0);
+    if(!total)throw new Error('No rows found for that date range');
+    if(!confirm('Upload '+total+' rows for '+days.size+' days? Archive data for these dates will be replaced.'+(skipped?' Skipped rows: '+skipped:''))){msg('#ar-msg','Cancelled','warn');return}
+    addEventListener('beforeunload',stop);
+    for(const[day,list]of days){
+      let{error}=await sb.from('sticker_archive').delete().eq('entry_date',day);if(error)throw error;
+      for(let i=0;i<list.length;i+=1000){({error}=await sb.from('sticker_archive').insert(list.slice(i,i+1000)));if(error)throw error}
+      done+=list.length;msg('#ar-msg','Uploading '+done+' / '+total+' ('+day+')','warn');
+    }
+    msg('#ar-msg','Finished: '+done+' rows added','ok');arLoadMonth();
+  }catch(e){console.error(e);msg('#ar-msg','Failed after '+done+' rows: '+(e.message||e)+'. Upload the same file again to continue.','err')}
+  finally{btn.disabled=false;removeEventListener('beforeunload',stop)}
+};
+
 /* ---------- Sticker summary ---------- */
 const zc=()=>({n:0,un:0,re:0,A:0,B:0,C:0});
 const addc=(o,e)=>{o.n++;if(e.remarks.startsWith(UNEVEN_TXT))o.un++;if(/REPRINT/.test(e.remarks))o.re++;o[e.shift]++};
-const ksf=()=>({from:$('#ks-from').value,to:$('#ks-to').value,name:$('#ks-rec').value.trim().toLowerCase()});
+const ksf=()=>({name:$('#ks-rec').value.trim().toLowerCase()});
 function stickerSummaryRows(f){
-  const days={};
-  DB.stickers.filter(e=>(!f.from||e.entry_date>=f.from)&&(!f.to||e.entry_date<=f.to)&&(!f.name||e.name.toLowerCase().includes(f.name))).forEach(e=>{
-    const d=days[e.entry_date]=days[e.entry_date]||{rec:{},tot:zc()},k=e.name.toLowerCase();
-    const r=d.rec[k]=d.rec[k]||Object.assign({name:e.name},zc());
-    addc(r,e);addc(d.tot,e);
+  const rec={},g=zc();
+  DB.stickers.concat(ARCM).filter(e=>!f.name||e.name.toLowerCase().includes(f.name)).forEach(e=>{
+    const k=e.name.toLowerCase(),r=rec[k]=rec[k]||Object.assign({name:e.name},zc());
+    addc(r,e);addc(g,e);
   });
-  const out=[],g=zc();
-  Object.keys(days).sort().forEach(date=>{
-    const d=days[date],list=Object.values(d.rec).sort((a,b)=>a.name.localeCompare(b.name));
-    list.forEach(r=>out.push(Object.assign({date,tot:false},r)));
-    if(list.length>1)out.push(Object.assign({date,name:'Total',tot:true},d.tot));
-    Object.keys(g).forEach(k=>g[k]+=d.tot[k]);
-  });
-  if(out.length)out.push(Object.assign({date:'Grand Total',name:'',tot:true,grand:true},g));
+  const out=Object.values(rec).sort((a,b)=>a.name.localeCompare(b.name)).map(r=>Object.assign({tot:false},r));
+  if(out.length)out.push(Object.assign({name:'Grand Total',tot:true},g));
   return out;
 }
 function loadStickerSummary(){
+  if(!$('#v-sticker-summary').classList.contains('on'))return;
   const rows=stickerSummaryRows(ksf()),tb=$('#ks-rows');tb.replaceChildren();
   rows.forEach(r=>{
     const tr=el('tr',r.tot?'tot':'');
-    tr.appendChild(el('td','',r.grand?r.date:fmtDate(r.date)));tr.appendChild(el('td','',r.name));
+    tr.appendChild(el('td','',r.name));
     ['n','un','re','A','B','C'].forEach(k=>tr.appendChild(el('td','num',r[k])));
     tb.appendChild(tr);
   });
@@ -1432,9 +1516,9 @@ function loadStickerSummary(){
 $('#ks-go').onclick=loadStickerSummary;
 document.querySelectorAll('#v-sticker-summary .filters input').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')loadStickerSummary()};i.onchange=loadStickerSummary});
 $('#ks-xlsx').onclick=()=>{
-  const aoa=[['Date','Name','Batches','Uneven','Reprint','A','B','C']];
-  stickerSummaryRows(ksf()).forEach(r=>aoa.push([r.grand?r.date:fmtDate(r.date),r.name,r.n,r.un,r.re,r.A,r.B,r.C]));
-  saveXlsx('Sticker_Summary_'+stamp()+'.xlsx','Summary',aoa,[14,18,10,9,9,6,6,6],false);
+  const aoa=[['Name','Batches','Uneven','Reprint','A','B','C']];
+  stickerSummaryRows(ksf()).forEach(r=>aoa.push([r.name,r.n,r.un,r.re,r.A,r.B,r.C]));
+  saveXlsx('Sticker_Summary_'+stamp()+'.xlsx','Summary',aoa,[18,10,9,9,6,6,6],false);
 };
 
 /* ---------- Priority lists (Urgent / Debonair) ---------- */
@@ -1483,10 +1567,12 @@ $('#x-file').onchange=e=>{
   r.readAsArrayBuffer(f);
 };
 /* ---------- Records and reports ---------- */
-const filt=()=>({from:$('#f-from').value,to:$('#f-to').value,shift:$('#f-shift').value,receiver:$('#f-rec').value.trim(),batch:$('#f-bn').value.trim()});
+const RMAX=1000;
+const filt=()=>({shift:$('#f-shift').value,receiver:$('#f-rec').value.trim(),batch:$('#f-bn').value.trim()});
 function loadRecords(){
-  const rows=queryEntries(filt()),tb=$('#f-rows');tb.replaceChildren();
-  rows.forEach(e=>{
+  if(!$('#v-records').classList.contains('on'))return;
+  const all=queryEntries(filt()),rows=all.slice().reverse(),tb=$('#f-rows');tb.replaceChildren();
+  rows.slice(0,RMAX).forEach(e=>{
     const tr=el('tr',e.status?'r-'+e.status:'');
     tr.appendChild(el('td','mid',e.serial));tr.appendChild(el('td','',fmtDate(e.entry_date)));
     const s=el('td');s.appendChild(el('span','shift s'+e.shift,e.shift));tr.appendChild(s);
@@ -1500,7 +1586,8 @@ function loadRecords(){
     tb.appendChild(tr);
   });
   $('#f-act').style.display=can('be_edit')||can('be_del')?'':'none';
-  $('#f-empty').style.display=rows.length?'none':'block';summary($('#f-stats'),rows);
+  $('#f-empty').style.display=rows.length?'none':'block';summary($('#f-stats'),all);
+  if(all.length>RMAX)$('#f-stats').appendChild(el('span','','Showing latest '+RMAX+' of '+all.length+'. Download Excel for all.'));
 }
 $('#f-go').onclick=loadRecords;
 document.querySelectorAll('#v-records .filters input,#v-records .filters select').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')loadRecords()};i.onchange=loadRecords});
@@ -1520,39 +1607,32 @@ $('#f-xlsx').onclick=()=>{
 };
 
 /* ---------- Summary: by date and receiver, total PKG and batches ---------- */
-const sfilt=()=>({from:$('#s-from').value,to:$('#s-to').value,receiver:$('#s-rec').value.trim()});
+const sfilt=()=>({receiver:$('#s-rec').value.trim()});
 function summaryRows(f){
-  const days={};
+  const rec={},all=new Set();let gp=0;
   queryEntries(f).forEach(e=>{
-    const d=days[e.entry_date]=days[e.entry_date]||{rec:{},all:new Set(),pkg:0};
-    const r=d.rec[e.receiver]=d.rec[e.receiver]||{pkg:0,b:new Set()};
-    r.pkg+=e.pkg_qty;r.b.add(e.batch_no);d.pkg+=e.pkg_qty;d.all.add(e.batch_no);
+    const r=rec[e.receiver]=rec[e.receiver]||{pkg:0,b:new Set()};
+    r.pkg+=e.pkg_qty;r.b.add(e.batch_no);gp+=e.pkg_qty;all.add(e.batch_no);
   });
-  const out=[];let gp=0,gb=0;
-  Object.keys(days).sort().forEach(date=>{
-    const d=days[date],names=Object.keys(d.rec).sort((a,b)=>a.localeCompare(b));
-    names.forEach(n=>out.push({date,name:n,pkg:d.rec[n].pkg,b:d.rec[n].b.size,tot:false}));
-    if(names.length>1)out.push({date,name:'Total',pkg:d.pkg,b:d.all.size,tot:true});
-    gp+=d.pkg;gb+=d.all.size;
-  });
-  if(out.length)out.push({date:'Grand Total',name:'',pkg:gp,b:gb,tot:true,grand:true});
+  const out=Object.keys(rec).sort((a,b)=>a.localeCompare(b)).map(n=>({name:n,pkg:rec[n].pkg,b:rec[n].b.size,tot:false}));
+  if(out.length)out.push({name:'Grand Total',pkg:gp,b:all.size,tot:true});
   return out;
 }
 function loadSummary(){
+  if(!$('#v-summary').classList.contains('on'))return;
   const rows=summaryRows(sfilt()),tb=$('#s-rows');tb.replaceChildren();
   rows.forEach(r=>{
     const tr=el('tr',r.tot?'tot':'');
-    tr.appendChild(el('td','',r.grand?r.date:fmtDate(r.date)));tr.appendChild(el('td','',r.name));
-    tr.appendChild(el('td','num',r.pkg));tr.appendChild(el('td','num',r.b));tb.appendChild(tr);
+    tr.appendChild(el('td','',r.name));tr.appendChild(el('td','num',r.pkg));tr.appendChild(el('td','num',r.b));tb.appendChild(tr);
   });
   $('#s-empty').style.display=rows.length?'none':'block';
 }
 $('#s-go').onclick=loadSummary;
 document.querySelectorAll('#v-summary .filters input').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')loadSummary()};i.onchange=loadSummary});
 $('#s-xlsx').onclick=()=>{
-  const aoa=[['Date','Receiver','Total PKG','Batches']];
-  summaryRows(sfilt()).forEach(r=>aoa.push([r.grand?r.date:fmtDate(r.date),r.name,r.pkg,r.b]));
-  saveXlsx('Summary_'+stamp()+'.xlsx','Summary',aoa,[14,24,12,12],false);
+  const aoa=[['Receiver','Total PKG','Batches']];
+  summaryRows(sfilt()).forEach(r=>aoa.push([r.name,r.pkg,r.b]));
+  saveXlsx('Summary_'+stamp()+'.xlsx','Summary',aoa,[24,12,12],false);
 };
 $('#b-save').onclick=()=>{download('batchcard_backup_'+stamp()+'.json',JSON.stringify(DB),'application/json');msg('#b-msg','Backup file downloaded','ok')};
 $('#b-load').onclick=()=>$('#b-file').click();
@@ -1777,7 +1857,7 @@ function saveRow(row,changes){
 function editEntry(id){
   const r=DB.entries.find(x=>x.id===id);if(!can('be_edit')||!r)return;
   ask('Edit Batch Card entry',[['Receiver name',r.receiver],['Batch No',r.batch_no],['PKG Qty',String(r.pkg_qty)]],([name,b,q])=>{
-    const row=DB.entries.find(x=>x.id===id),batch=normB(b),pkg=+digits(q);
+    const row=DB.entries.find(x=>x.id===id),batch=normB(digits(b)),pkg=+digits(q);
     if(!can('be_edit')||!row)return'This entry cannot be edited now';
     if(!name||!batch||!Number.isInteger(pkg)||pkg<1)return'Fill in name, batch number and PKG quantity';
     return saveRow(row,{receiver:name,batch_no:batch,pkg_qty:pkg})});
@@ -1808,7 +1888,7 @@ function fpanel(title,rows,cols,okTxt,noTxt,state){
 function paintFind(){
   const box=$('#q-res');box.replaceChildren();
   asked.forEach(b=>{
-    const got=DB.entries.filter(e=>bkey(e.batch_no)===b).reverse(),st=DB.stickers.filter(e=>bkey(e.batch_no)===b).reverse();
+    const got=DB.entries.filter(e=>bkey(e.batch_no)===b).reverse(),st=DB.stickers.filter(e=>bkey(e.batch_no)===b).reverse().concat(ARC[b]||[]);
     const wrap=el('div'),c=el('div','card res '+(st.length?'done':got.length?'wait':'no'));
     c.appendChild(el('h2','',b+': '+(st.length?'Sticker printed':got.length?'Received, sticker NOT printed':'NOT received yet')));
     const pr=DB.priority.filter(p=>bkey(p.batch)===b).pop();
@@ -1816,13 +1896,14 @@ function paintFind(){
     wrap.appendChild(c);
     const g=el('div','fgrid');
     g.appendChild(fpanel('Batch Card',got,[['Date',e=>fmtDate(e.entry_date)],['Shift',e=>e.shift],['Time',e=>time12(new Date(e.created_at))],['Receiver',e=>e.receiver],['PKG',e=>e.pkg_qty,'num']],'Received','Not received',got.length?'ok':'no'));
-    g.appendChild(fpanel('Sticker',st,[['Date',e=>fmtDate(e.entry_date)],['Shift',e=>e.shift],['Time',e=>time12(new Date(e.created_at))],['Name',e=>e.name],['Remarks',e=>e.remarks||'']],'Printed','Not printed',st.length?'ok':got.length?'wait':'no'));
+    g.appendChild(fpanel('Sticker',st,[['Date',e=>fmtDate(e.entry_date)],['Shift',e=>e.shift],['Time',e=>e.created_at?time12(new Date(e.created_at)):e.time],['Name',e=>e.name],['Remarks',e=>e.remarks||'']],'Printed','Not printed',st.length?'ok':got.length?'wait':'no'));
     wrap.appendChild(g);box.appendChild(wrap);
   });
 }
 function findBatch(){
   asked=[...new Set($('#q-in').value.split(/[\s,;]+/).map(bkey).filter(Boolean))];
   DB=loadDB();paintFind();$('#q-in').select();
+  asked.forEach(b=>arFind(b).then(x=>{ARC[b]=x;paintFind()}).catch(e=>console.error(e)));
 }
 $('#q-go').onclick=findBatch;
 $('#q-in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();findBatch()}});
@@ -1831,7 +1912,7 @@ $('#q-in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.pre
 function paintHomeImg(){
   const src=(CLOUD.meta&&typeof CLOUD.meta.homeImage==='string')?CLOUD.meta.homeImage:'',adm=isAdmin();
   const box=$('#h-img'),im=$('#h-img-el'),ph=$('#h-img-ph');
-  box.style.display=adm?'block':'none';
+  box.style.display=(adm||src)?'block':'none';
   const bg=$('#bg-img');if(src){bg.style.backgroundImage='url('+src+')';bg.style.display='block'}else{bg.style.backgroundImage='';bg.style.display='none'}
   if(src){if(im.getAttribute('src')!==src)im.src=src;im.style.display='block';ph.style.display='none'}
   else{im.removeAttribute('src');im.style.display='none';ph.style.display='grid'}
@@ -1876,7 +1957,7 @@ function paintHome(){
   if(!NOW)return;
   paintHomeImg();
   const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
-  $('#h-greet').textContent=ME?g+', '+ME.name:'Welcome to EPR Sistem';
+  $('#h-greet').textContent=ME?g+', '+ME.name:'Welcome to EPR System';
   const rows=DB.entries,nl=[];
   const st=[];
   if(canAny('be','be_view','be_edit','be_del','rec','sum'))st.push(['Total batch cards',rows.length],['Total PKG received',rows.reduce((a,e)=>a+e.pkg_qty,0)]);
@@ -1891,7 +1972,6 @@ $('#l-show').onchange=e=>{$('#l-pw').type=$('#l-pw2').type=e.target.checked?'tex
 /* ---------- Start ---------- */
 (function(){
   tick();
-  $('#f-from').value=NOW.date;$('#f-to').value=NOW.date;{const t=new Date();t.setDate(t.getDate()-6);$('#s-from').value=isoOf(t);$('#s-to').value=NOW.date}$('#ks-from').value=$('#s-from').value;$('#ks-to').value=NOW.date;
   try{rec.value=localStorage.getItem('lastReceiver')||''}catch(e){}
   paintChips();setInterval(tick,1000);
   paintLogin();
@@ -1930,15 +2010,17 @@ async function fetchAll(t,pk){
   return out;
 }
 async function cloudLoad(){
+  const v=_ver;
   const[en,st,pr,un,us,me]=await Promise.all([fetchAll('entries','id'),fetchAll('stickers','id'),fetchAll('priority','id'),fetchAll('uneven','batch'),fetchAll('app_users','id'),fetchAll('app_meta','key')]);
+  if(v!==_ver||_failed)return; /* never overwrite unsaved local changes */
   const db=CLOUD.db;
   db.entries=en.map(r=>r.data);db.stickers=st.map(r=>r.data);db.priority=pr.map(r=>r.data);db.uneven=un.map(r=>r.batch);
   CLOUD.users=us.map(r=>r.data);CLOUD.meta={};me.forEach(r=>CLOUD.meta[r.key]=r.value);
   db.prFile=CLOUD.meta.prFile||'';SNAP.prFile=db.prFile;
   NAMES.forEach(n=>{const m=SNAP[n];m.clear();getArr(n).forEach(it=>m.set(keyOf(n,it),jOf(n,it)))});
 }
-let _timer=null,_chain=Promise.resolve(),_pending=0;
-function cloudFlushSoon(){clearTimeout(_timer);_pending++;_timer=setTimeout(()=>{_timer=null;_chain=_chain.then(doFlush).catch(()=>{}).then(()=>{_pending--})},60)}
+let _timer=null,_chain=Promise.resolve(),_pending=0,_failed=false,_ver=0;
+function cloudFlushSoon(){_ver++;if(!_timer)_pending++;clearTimeout(_timer);_timer=setTimeout(()=>{_timer=null;_chain=_chain.then(doFlush).catch(()=>{}).then(()=>{_pending--})},60)}
 async function pushJob(j){
   const T=TBL[j.n],kc=j.n==='uneven'?'batch':'id';
   for(let i=0;i<j.ups.length;i+=500){const{error}=await sb.from(T).upsert(j.ups.slice(i,i+500).map(it=>toRow(j.n,it)));if(error)throw error}
@@ -1956,7 +2038,7 @@ async function doFlush(){
   }
   const pf=CLOUD.db.prFile||'',metaChanged=pf!==SNAP.prFile;
   if(metaChanged){SNAP.prFile=pf}
-  if(!jobs.length&&!metaChanged)return;
+  if(!jobs.length&&!metaChanged){_failed=false;netMsg('');return}
   netMsg('Saving…');
   let failed=false;
   for(const j of jobs){
@@ -1966,6 +2048,7 @@ async function doFlush(){
     }
   }
   if(metaChanged){try{const{error}=await sb.from('app_meta').upsert({key:'prFile',value:pf});if(error)throw error;CLOUD.meta.prFile=pf}catch(e){failed=true;SNAP.prFile=null}}
+  _failed=failed;
   if(failed){netMsg('Could not save to the server. Retrying… check your internet.',true);setTimeout(cloudFlushSoon,5000)}
   else netMsg('Saved',false),setTimeout(()=>{const b=document.getElementById('net');if(b&&b.textContent==='Saved')netMsg('')},1500);
 }
@@ -2004,9 +2087,11 @@ function onMeta(p){
   if(k==='homeImage')renderSoon();
 }
 async function refreshAll(){
+  if(_failed){cloudFlushSoon();return}
   if(_pending>0||_timer)return;
   try{await cloudLoad();Object.assign(LIM,CLOUD.meta.limits||{});renderSoon()}catch(e){console.error(e)}
 }
+addEventListener('beforeunload',e=>{if(_pending>0||_failed){e.preventDefault();e.returnValue=''}});
 let _wasDown=false;
 function startRealtime(){
   const ch=sb.channel('sync');
