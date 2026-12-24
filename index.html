@@ -312,6 +312,35 @@ tr.r-old td:first-child{box-shadow:inset 5px 0 0 #6D28D9}tr.r-old td{background:
 .flag.old{display:block;background:#6D28D9;color:#fff;animation:blink .8s ease-in-out 4}.sig.old{background:#6D28D9;color:#fff}
 #v-priority .two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 
+/* Mobile: entry tables become cards */
+@media screen and (max-width:700px){
+header.top{flex-wrap:wrap;height:auto}header.top nav{order:3;flex:1 0 100%;width:100%;overflow-x:auto}
+:is(#v-entry,#v-sticker) table.grid,:is(#v-entry,#v-sticker) table.grid tbody{display:block;width:100%!important;min-width:0!important}
+:is(#v-entry,#v-sticker) table.grid thead{display:none}
+:is(#v-entry,#v-sticker) table.grid tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px;border-bottom:2px solid var(--line)}
+body.no-be #v-entry tr.e,body.no-st #v-sticker tr.e{display:none}
+:is(#v-entry,#v-sticker) table.grid td{display:block;width:auto!important;min-width:0!important;padding:0!important;border:0!important;text-align:left!important;position:static!important;box-shadow:none!important;overflow-wrap:anywhere}
+:is(#v-entry,#v-sticker) table.grid td::before{display:block;font-size:11px;font-weight:600;opacity:.65;text-transform:uppercase}
+:is(#v-entry,#v-sticker) table.grid td:empty{display:none}
+:is(#v-entry,#v-sticker) table.grid td[colspan]{grid-column:1/-1;text-align:center!important}
+:is(#v-entry,#v-sticker) table.grid input,:is(#v-entry,#v-sticker) table.grid select{width:100%!important;min-width:0!important;font-size:16px}
+#v-entry table.grid tr.e td:nth-child(5),#v-sticker table.grid tr.e td:nth-child(2),#v-entry table.grid tr.e td:last-child,#v-sticker table.grid tr.e td:last-child{grid-column:1/-1}
+:is(#v-entry,#v-sticker) table.grid tr.e button{width:100%;min-height:44px}
+#v-entry table.grid td:nth-child(1):not([colspan])::before{content:"Serial"}
+#v-entry table.grid td:nth-child(2):not([colspan])::before{content:"Date"}
+#v-entry table.grid td:nth-child(3):not([colspan])::before{content:"Shift"}
+#v-entry table.grid td:nth-child(4):not([colspan])::before{content:"Receiver Name"}
+#v-entry table.grid td:nth-child(5):not([colspan])::before{content:"Batch No"}
+#v-entry table.grid td:nth-child(6):not([colspan])::before{content:"PKG Qty"}
+#v-entry table.grid td:nth-child(7):not([colspan])::before{content:"Status"}
+#v-sticker table.grid td:nth-child(1):not([colspan])::before{content:"Date"}
+#v-sticker table.grid td:nth-child(2):not([colspan])::before{content:"Batch No"}
+#v-sticker table.grid td:nth-child(3):not([colspan])::before{content:"Shift"}
+#v-sticker table.grid td:nth-child(4):not([colspan])::before{content:"Name"}
+#v-sticker table.grid td:nth-child(5):not([colspan])::before{content:"Remarks"}
+#v-sticker table.grid td:nth-child(6):not([colspan])::before{content:"Time"}
+}
+
 /* ===== Loading Schedule module ===== */
 .ic.e{background:linear-gradient(135deg,#C2410C,#FB923C)}
 body.mod-loading main{max-width:none;padding:0}
