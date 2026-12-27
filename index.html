@@ -342,6 +342,8 @@ body.no-be #v-entry tr.e,body.no-st #v-sticker tr.e{display:none}
 #v-sticker table.grid td:nth-child(6):not([colspan])::before{content:"Time"}
 }
 
+.shift.sG{background:#E2E8F0;color:#334155}
+
 /* ===== Loading Schedule module ===== */
 .ic.e{background:linear-gradient(135deg,#C2410C,#FB923C)}
 body.mod-loading main{max-width:none;padding:0}
@@ -496,15 +498,20 @@ body.mod-loading main{max-width:none;padding:0}
 
 <section id="v-sticker-summary" class="cp">
  <div class="filters card">
+  <label>From date<input type="date" id="ks-from"></label>
+  <label>To date<input type="date" id="ks-to"></label>
+  <label>Shift<select id="ks-shift"><option value="">All</option><option>A</option><option>B</option><option>C</option><option>G</option></select></label>
+  <label>View by<select id="ks-by"><option value="name">Name</option><option value="date">Date</option></select></label>
   <label>Name<input type="text" id="ks-rec" style="width:130px"></label>
   <button class="pri" id="ks-go">Show</button>
   <button id="ks-xlsx">Download Excel</button>
  </div>
  <div class="card" style="width:fit-content;max-width:100%"><div class="scroll">
   <table class="grid" style="width:auto;min-width:640px">
-   <thead><tr><th>Name</th><th class="num">Batches</th><th class="num">Uneven</th><th class="num">Reprint</th><th class="num">A</th><th class="num">B</th><th class="num">C</th></tr></thead>
+   <thead><tr><th id="ks-h">Name</th><th class="num">Batches</th><th class="num">Uneven</th><th class="num">Reprint</th><th class="num">A</th><th class="num">B</th><th class="num">C</th><th class="num">G</th></tr></thead>
    <tbody id="ks-rows"></tbody>
   </table></div>
+  <div id="ks-msg" class="msg" role="status"></div>
   <div id="ks-empty" class="empty" style="display:none">No data</div>
  </div>
 </section>
@@ -1420,7 +1427,7 @@ function paintSticker(){
   const all=rows.concat(ARCM);
   $('#k-empty').style.display=all.length?'none':'block';
   const box=$('#k-stats');box.replaceChildren();
-  [['Total Batches',all.length],['A',all.filter(r=>r.shift==='A').length],['B',all.filter(r=>r.shift==='B').length],['C',all.filter(r=>r.shift==='C').length],['Uneven',all.filter(r=>r.remarks.startsWith(UNEVEN_TXT)).length],['Reprint',all.filter(r=>/REPRINT/.test(r.remarks)).length]]
+  [['Total Batches',all.length],['A',all.filter(r=>r.shift==='A').length],['B',all.filter(r=>r.shift==='B').length],['C',all.filter(r=>r.shift==='C').length],['G',all.filter(r=>r.shift==='G').length],['Uneven',all.filter(r=>r.remarks.startsWith(UNEVEN_TXT)).length],['Reprint',all.filter(r=>/REPRINT/.test(r.remarks)).length]]
     .forEach(([k,v])=>{const sp=el('span');sp.append(k+': ');sp.appendChild(el('b','',v));box.appendChild(sp)});
 }
 const kbad=(t,f)=>{msg('#k-msg',t,'err');f.focus()};
@@ -1577,36 +1584,67 @@ $('#cl-go').onclick=async()=>{
 };
 
 /* ---------- Sticker summary ---------- */
-const zc=()=>({n:0,un:0,re:0,A:0,B:0,C:0});
+const zc=()=>({n:0,un:0,re:0,A:0,B:0,C:0,G:0});
 const addc=(o,e)=>{o.n++;if(e.remarks.startsWith(UNEVEN_TXT))o.un++;if(/REPRINT/.test(e.remarks))o.re++;o[e.shift]++};
-const ksf=()=>({name:$('#ks-rec').value.trim().toLowerCase()});
+const ksf=()=>{
+  let from=$('#ks-from').value,to=$('#ks-to').value;
+  from=from||to;to=to||from; /* one date only = that single day */
+  return{name:$('#ks-rec').value.trim().toLowerCase(),from,to,shift:$('#ks-shift').value,by:$('#ks-by').value};
+};
+let KSA={key:'',rows:[]},ksBusy=false;
+/* uploaded Excel rows for the chosen dates are read from the server */
+async function ksLoad(f){
+  if(ksBusy)return;ksBusy=true;const key=f.from+'|'+f.to,out=[];
+  try{
+    msg('#ks-msg','Loading...','warn');
+    for(let i=0;;i+=1000){
+      const{data,error}=await sb.from('sticker_archive').select('*').gte('entry_date',f.from).lte('entry_date',f.to).order('id').range(i,i+999);
+      if(error)throw error;out.push(...data);if(data.length<1000)break;
+    }
+    KSA={key,rows:out.map(arRow)};msg('#ks-msg','');
+  }catch(e){console.error(e);KSA={key,rows:[]};msg('#ks-msg','Uploaded Excel data could not be loaded. Press Show to try again.','err')}
+  finally{ksBusy=false}
+  loadStickerSummary();
+}
+function ksProblem(f){
+  if(!f.from)return'';
+  if(f.from>f.to)return'"From date" is after "To date"';
+  if((Date.parse(f.to)-Date.parse(f.from))/864e5>92)return'Choose a range of 3 months or less';
+  return'';
+}
 function stickerSummaryRows(f){
-  const rec={},g=zc();
-  DB.stickers.concat(ARCM).filter(e=>!f.name||e.name.toLowerCase().includes(f.name)).forEach(e=>{
-    const k=e.name.toLowerCase(),r=rec[k]=rec[k]||Object.assign({name:e.name},zc());
+  const rec={},g=zc(),byDate=f.by==='date';
+  DB.stickers.concat(f.from?KSA.rows:ARCM).filter(e=>(!f.name||e.name.toLowerCase().includes(f.name))&&(!f.shift||e.shift===f.shift)&&(!f.from||e.entry_date>=f.from&&e.entry_date<=f.to)).forEach(e=>{
+    const k=byDate?e.entry_date:e.name.toLowerCase(),r=rec[k]=rec[k]||Object.assign({name:byDate?fmtDate(e.entry_date):e.name,k},zc());
     addc(r,e);addc(g,e);
   });
-  const out=Object.values(rec).sort((a,b)=>a.name.localeCompare(b.name)).map(r=>Object.assign({tot:false},r));
+  const out=Object.values(rec).sort((a,b)=>byDate?b.k.localeCompare(a.k):a.name.localeCompare(b.name)).map(r=>Object.assign({tot:false},r));
   if(out.length)out.push(Object.assign({name:'Grand Total',tot:true},g));
   return out;
 }
 function loadStickerSummary(){
   if(!$('#v-sticker-summary').classList.contains('on'))return;
-  const rows=stickerSummaryRows(ksf()),tb=$('#ks-rows');tb.replaceChildren();
+  const f=ksf(),bad=ksProblem(f),tb=$('#ks-rows');tb.replaceChildren();
+  $('#ks-h').textContent=f.by==='date'?'Date':'Name';
+  if(bad){msg('#ks-msg',bad,'err');$('#ks-empty').style.display='none';return}
+  if(f.from&&KSA.key!==f.from+'|'+f.to){ksLoad(f);return}
+  if(!f.from)msg('#ks-msg','');
+  const rows=stickerSummaryRows(f);
   rows.forEach(r=>{
     const tr=el('tr',r.tot?'tot':'');
     tr.appendChild(el('td','',r.name));
-    ['n','un','re','A','B','C'].forEach(k=>tr.appendChild(el('td','num',r[k])));
+    ['n','un','re','A','B','C','G'].forEach(k=>tr.appendChild(el('td','num',r[k])));
     tb.appendChild(tr);
   });
   $('#ks-empty').style.display=rows.length?'none':'block';
 }
-$('#ks-go').onclick=loadStickerSummary;
-document.querySelectorAll('#v-sticker-summary .filters input').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')loadStickerSummary()};i.onchange=loadStickerSummary});
+$('#ks-go').onclick=()=>{KSA.key='';loadStickerSummary()};
+document.querySelectorAll('#v-sticker-summary .filters input,#v-sticker-summary .filters select').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')loadStickerSummary()};i.onchange=loadStickerSummary});
 $('#ks-xlsx').onclick=()=>{
-  const aoa=[['Name','Batches','Uneven','Reprint','A','B','C']];
-  stickerSummaryRows(ksf()).forEach(r=>aoa.push([r.name,r.n,r.un,r.re,r.A,r.B,r.C]));
-  saveXlsx('Sticker_Summary_'+stamp()+'.xlsx','Summary',aoa,[18,10,9,9,6,6,6],false);
+  const f=ksf();if(ksProblem(f)||f.from&&KSA.key!==f.from+'|'+f.to)return msg('#ks-msg',ksProblem(f)||'Press Show first','err');
+  const aoa=[[f.by==='date'?'Date':'Name','Batches','Uneven','Reprint','A','B','C','G']];
+  stickerSummaryRows(f).forEach(r=>aoa.push([r.name,r.n,r.un,r.re,r.A,r.B,r.C,r.G]));
+  saveXlsx('Sticker_Summary_'+stamp()+'.xlsx','Summary',aoa,[18,10,9,9,6,6,6,6],false);
 };
 
 /* ---------- Priority lists (Urgent / Debonair) ---------- */
