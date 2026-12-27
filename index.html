@@ -151,7 +151,7 @@ body.locked #login{display:flex}body.locked .top,body.locked main{display:none}
 body.no-xl #k-xlsx,body.no-xl #ks-xlsx,body.no-xl #f-xlsx,body.no-xl #s-xlsx{display:none}
 body.no-pr_edit #v-priority textarea,body.no-pr_edit #v-priority button[data-type],body.no-pr_edit #v-priority button[data-clear],body.no-pr_edit #v-priority .pill button,body.no-pr_edit #x-pick{display:none}
 body.no-st_uneven #k-ut,body.no-st_uneven #k-uadd,body.no-st_uneven #k-uclr{display:none}
-body.no-admin #ar-box,body.no-admin #b-save,body.no-admin #b-load{display:none}
+body.no-admin #cl-box,body.no-admin #k-uclr,body.no-admin #v-priority button[data-clear],body.no-admin #v-priority .pill button,body.no-admin #ar-box,body.no-admin #b-save,body.no-admin #b-load{display:none}
 /* ===== Professional theme ===== */
 :root{--bg:#F1F4F8;--ink:#0F1B2D;--muted:#64748B;--line:#DDE3EA;--line2:#EDF1F5;--accent:#0E7490;--navy:#0B1B2E;--navy2:#14416B;--shadow:0 1px 2px rgba(15,27,45,.05),0 8px 24px rgba(15,27,45,.06);--logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5v8l9 5 9-5z'/%3E%3Cpath d='M3 8l9 5 9-5M12 13v8'/%3E%3C/svg%3E")}
 body{min-height:100vh;background:radial-gradient(1100px 420px at 90% -8%,#D6E8F1 0,transparent 62%) no-repeat fixed,var(--bg);font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
@@ -373,7 +373,7 @@ body.mod-loading main{max-width:none;padding:0}
  <div class="l-logo"><i></i>EPR System</div>
  <div class="l-hero"><h2>Every batch, tracked with confidence.</h2><p>One secure workspace for receiving, labelling and finding batches across every shift.</p>
   <ul class="l-feats"><li>Batch Card Register with urgent and debonair alerts</li><li>Sticker entry with reprint and uneven detection</li><li>Instant batch lookup and shift summaries</li><li>Role-based access with admin control</li></ul></div>
- <div class="l-foot">Secure sign-in &middot; SOHAG RANA</div>
+ <div class="l-foot">Secure sign-in &middot; dbl.dbl2500@gmail.com</div>
 </aside><div class="l-side"><form id="l-form">
  <h1 id="l-title">Login</h1>
  <p class="sub">Enter your details to continue to your workspace.</p>
@@ -402,6 +402,17 @@ body.mod-loading main{max-width:none;padding:0}
 </section>
 
 <section id="v-users">
+ <div class="card pbox" id="cl-box" style="margin-bottom:16px;border-top:5px solid var(--urgent)">
+  <h2 style="color:var(--urgent)">Delete old data (Admin)</h2>
+  <p><label>Delete records dated before <input type="date" id="cl-date"></label></p>
+  <p><label><input type="checkbox" class="cl-t" value="entries"> Batch Card entries</label><br>
+   <label><input type="checkbox" class="cl-t" value="stickers"> Sticker entries</label><br>
+   <label><input type="checkbox" class="cl-t" value="sticker_archive"> Uploaded Excel data</label><br>
+   <label><input type="checkbox" class="cl-t" value="uneven"> Uneven list (whole list, date not used)</label><br>
+   <label><input type="checkbox" class="cl-t" value="priority"> Priority list (whole list, date not used)</label></p>
+  <button type="button" id="cl-go">Delete permanently</button>
+  <div id="cl-msg" class="msg" role="status"></div>
+ </div>
  <div class="bar"><div style="flex:1"><h1 style="margin:0">Users</h1></div><button type="button" id="adm-time">⏱ Delete time</button></div>
  <form class="card" id="u-form">
   <label class="f">User ID<input id="u-id" autocomplete="off"></label>
@@ -447,10 +458,18 @@ body.mod-loading main{max-width:none;padding:0}
  </div>
  <div class="card pbox" id="ar-box" style="margin-bottom:12px">
   <h2>Admin: Add old data from Excel</h2>
-  <div class="muted" style="font-size:14px">Sheet "All Database" (.xlsb / .xlsx). Dates found in the file replace the same dates in the archive.</div>
+  <div class="muted" style="font-size:14px">Sheet "All Database" (.xlsb / .xlsx). A new upload replaces ALL previously uploaded data.</div>
   <p><label>From date (empty = all) <input type="date" id="ar-from"></label> <input type="file" id="ar-file" accept=".xlsb,.xlsx,.xlsm"> <button type="button" id="ar-go">Upload</button></p>
   <div id="ar-msg" class="msg" role="status"></div>
  </div>
+ <details class="card pbox" style="margin-bottom:12px;border-top:5px solid var(--urgent)">
+  <summary style="cursor:pointer;color:var(--urgent);font-weight:700">Uneven Batch List <span id="k-uc" class="muted"></span></summary>
+  <div id="k-ulist" style="max-height:160px;overflow:auto;margin:8px 0;overflow-wrap:anywhere"></div>
+  <div class="muted" style="font-size:14px">Copy the BATCH NO column from the Uneven sheet and paste it here. When one of these batches is entered, "Uneven - Find The Box" is added to Remarks in red.</div>
+  <textarea id="k-ut" placeholder="2790958&#10;2786978"></textarea>
+  <button class="pri" id="k-uadd">Add</button> <button id="k-uclr">Clear All</button>
+  <div id="k-umsg" class="msg" role="status"></div>
+ </details>
  <div id="k-flag" class="flag" role="alert"></div>
  <div class="card"><div class="scroll">
   <table class="grid">
@@ -471,14 +490,7 @@ body.mod-loading main{max-width:none;padding:0}
   <div id="k-empty" class="empty" style="display:none">No entries</div>
   <div class="stats" id="k-stats"></div>
  </div>
- <div class="card pbox" style="margin-top:16px;border-top:5px solid var(--urgent)">
-  <h2 style="color:var(--urgent)">Uneven Batch List <span id="k-uc" class="muted"></span></h2>
-  <div class="muted" style="font-size:14px">Copy the BATCH NO column from the Uneven sheet and paste it here. When one of these batches is entered, "Uneven - Find The Box" is added to Remarks in red.</div>
-  <textarea id="k-ut" placeholder="2790958&#10;2786978"></textarea>
-  <button class="pri" id="k-uadd">Add</button> <button id="k-uclr">Clear All</button>
-  <div id="k-umsg" class="msg" role="status"></div>
- </div>
-</section>
+ </section>
 
 <section id="v-sticker-summary" class="cp">
  <div class="filters card">
@@ -1366,6 +1378,7 @@ function paintSticker(){
   const names=[];for(let i=DB.stickers.length-1;i>=0&&names.length<60;i--){const n=DB.stickers[i].name;if(!names.some(x=>x.toLowerCase()===n.toLowerCase()))names.push(n)}
   $('#krcv').replaceChildren(...names.map(n=>{const o=el('option');o.value=n;return o}));
   $('#k-uc').textContent=DB.uneven.length?'('+DB.uneven.length+')':'';
+  $('#k-ulist').textContent=DB.uneven.join(',  ')||'No batches';
   const rows=DB.stickers.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
   const dupN={};DB.stickers.concat(ARCM).forEach(x=>{dupN[x.batch_no]=(dupN[x.batch_no]||0)+1});
   const tb=$('#k-rows');tb.replaceChildren();
@@ -1513,16 +1526,52 @@ $('#ar-go').onclick=async()=>{
     const{days,skipped}=arParse(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),$('#ar-from').value);
     const total=[...days.values()].reduce((a,x)=>a+x.length,0);
     if(!total)throw new Error('No rows found for that date range');
-    if(!confirm('Upload '+total+' rows for '+days.size+' days? Archive data for these dates will be replaced.'+(skipped?' Skipped rows: '+skipped:''))){msg('#ar-msg','Cancelled','warn');return}
+    if(!confirm('Upload '+total+' rows for '+days.size+' days? ALL previously uploaded Excel data will be deleted.'+(skipped?' Skipped rows: '+skipped:''))){msg('#ar-msg','Cancelled','warn');return}
     addEventListener('beforeunload',stop);
-    for(const[day,list]of days){
-      let{error}=await sb.from('sticker_archive').delete().eq('entry_date',day);if(error)throw error;
-      for(let i=0;i<list.length;i+=1000){({error}=await sb.from('sticker_archive').insert(list.slice(i,i+1000)));if(error)throw error}
-      done+=list.length;msg('#ar-msg','Uploading '+done+' / '+total+' ('+day+')','warn');
+    const edge=async asc=>{const{data,error}=await sb.from('sticker_archive').select('id').order('id',{ascending:asc}).limit(1);if(error)throw error;return data.length?data[0].id:0};
+    const first=await edge(true),last=await edge(false);
+    const all=[...days.values()].flat();
+    for(let i=0;i<all.length;i+=1000){
+      const{error}=await sb.from('sticker_archive').insert(all.slice(i,i+1000));if(error)throw error;
+      done=Math.min(i+1000,all.length);msg('#ar-msg','Uploading '+done+' / '+total,'warn');
+    }
+    /* new data is fully saved; now remove the previous upload in small steps */
+    if(last)for(let id=first;id<=last;id+=5000){
+      msg('#ar-msg','Removing the previous data...','warn');
+      const{error}=await sb.from('sticker_archive').delete().gte('id',id).lte('id',Math.min(id+4999,last));if(error)throw error;
     }
     msg('#ar-msg','Finished: '+done+' rows added','ok');arLoadMonth();
   }catch(e){console.error(e);msg('#ar-msg','Failed after '+done+' rows: '+(e.message||e)+'. Upload the same file again to continue.','err')}
   finally{btn.disabled=false;removeEventListener('beforeunload',stop)}
+};
+
+/* ---------- Admin clean-up ---------- */
+$('#cl-go').onclick=async()=>{
+  if(!isAdmin())return;
+  const btn=$('#cl-go'),date=$('#cl-date').value,types=[...document.querySelectorAll('.cl-t:checked')].map(x=>x.value);
+  const dated=types.filter(t=>t!=='uneven'&&t!=='priority');
+  if(!types.length)return msg('#cl-msg','Choose what to delete','err');
+  if(dated.length&&!date)return msg('#cl-msg','Choose a date','err');
+  if(_pending>0||_failed)return msg('#cl-msg','Unsaved changes are still being sent. Try again shortly.','err');
+  if(prompt('This cannot be undone. A backup file will download first (it does NOT include uploaded Excel data). Type DELETE to continue.')!=='DELETE')return;
+  btn.disabled=true;let n=0;
+  try{
+    $('#b-save').click();
+    for(const t of types){
+      const key=t==='uneven'?'batch':'id',size=t==='sticker_archive'?500:100;
+      for(;;){
+        let q=sb.from(t).select(key);
+        if(dated.includes(t))q=q.lt(t==='sticker_archive'?'entry_date':'data->>entry_date',date);
+        const{data,error}=await q.limit(size);if(error)throw error;
+        if(!data.length)break;
+        const res=await sb.from(t).delete().in(key,data.map(x=>x[key])).select(key);if(res.error)throw res.error;
+        if(!res.data.length)throw new Error('The database did not allow the delete');
+        n+=res.data.length;msg('#cl-msg','Deleting... '+n,'warn');
+      }
+    }
+    msg('#cl-msg','Deleted '+n+' records','ok');
+  }catch(e){console.error(e);msg('#cl-msg','Stopped after '+n+' records: '+(e.message||e)+'. Run it again to continue.','err')}
+  finally{btn.disabled=false;try{await cloudLoad();DB=loadDB();render()}catch(e){console.error(e)}}
 };
 
 /* ---------- Sticker summary ---------- */
@@ -1734,12 +1783,12 @@ function remarkCell(e,pt){
 const USERS_KEY='batchcard_users',SES_KEY='batchcard_session';
 const PGROUPS=[
  {m:'Batch Card Register',view:['be_view','pr','rec','sum'],tabs:[
-  {t:'Entry',p:[['be_view','View only'],['be','Enter'],['be_edit','Edit'],['be_del','Delete']]},
+  {t:'Entry',p:[['be_view','View only'],['be','Enter'],['be_edit','Edit']]},
   {t:'Priority',p:[['pr','View'],['pr_edit','Add / remove']]},
   {t:'Records',p:[['rec','View']]},
   {t:'Summary',p:[['sum','View']]}]},
  {m:'Sticker Batch Entry',view:['st_view','ssum'],tabs:[
-  {t:'Entry',p:[['st_view','View only'],['st','Enter'],['st_edit','Edit'],['st_del','Delete'],['st_uneven','Uneven list']]},
+  {t:'Entry',p:[['st_view','View only'],['st','Enter'],['st_edit','Edit'],['st_uneven','Uneven list']]},
   {t:'Summary',p:[['ssum','View']]}]},
  {m:'Find Batch',view:['find'],tabs:[{t:'Find Batch',p:[['find','Search']]}]},
  {m:'Loading Schedule',view:['ld_v0','ld_v1','ld_v2','ld_v3','ld_v4'],tabs:[
@@ -1757,7 +1806,7 @@ function saveUsers(u){CLOUD.users=u;cloudFlushSoon();return true}
 var ME=null,onOk=null,editing=null;
 const isAdmin=()=>!!(ME&&ME.admin);
 function effPerms(u){const p=(u&&u.perms)||[];if(u&&u.pv===2)return p;const e=p.slice();if(p.includes('rec'))e.push('sum','ssum');return e}
-const can=k=>!!(ME&&(ME.admin||effPerms(ME).includes(k)));
+const can=k=>!!(ME&&(ME.admin||!/^(be|st)_del$/.test(k)&&effPerms(ME).includes(k)));
 const canAny=(...k)=>k.some(can);
 const VIEW_PERM={entry:['be','be_view','be_edit','be_del'],sticker:['st','st_view','st_edit','st_del'],'sticker-summary':['ssum'],priority:['pr','pr_edit'],records:['rec'],summary:['sum'],find:['find'],loading:['ld_v0','ld_v1','ld_v2','ld_v3','ld_v4','ld_e0','ld_e1','ld_e2','ld_e3']};
 const allowed=v=>v==='home'||(v==='users'?isAdmin():(VIEW_PERM[v]||[]).some(can));
