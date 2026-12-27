@@ -324,7 +324,7 @@ body.no-be #v-entry tr.e,body.no-st #v-sticker tr.e{display:none}
 :is(#v-entry,#v-sticker) table.grid td:empty{display:none}
 :is(#v-entry,#v-sticker) table.grid td[colspan]{grid-column:1/-1;text-align:center!important}
 :is(#v-entry,#v-sticker) table.grid input,:is(#v-entry,#v-sticker) table.grid select{width:100%!important;min-width:0!important;font-size:16px}
-#v-entry table.grid tr.e td:nth-child(5),#v-sticker table.grid tr.e td:nth-child(2),#v-entry table.grid tr.e td:last-child,#v-sticker table.grid tr.e td:last-child{grid-column:1/-1}
+#v-entry table.grid tr.e td:nth-child(5),#v-entry table.grid tr.e td:nth-child(8),#v-sticker table.grid tr.e td:nth-child(2),#v-entry table.grid tr.e td:last-child,#v-sticker table.grid tr.e td:last-child{grid-column:1/-1}
 :is(#v-entry,#v-sticker) table.grid tr.e button{width:100%;min-height:44px}
 #v-entry table.grid td:nth-child(1):not([colspan])::before{content:"Serial"}
 #v-entry table.grid td:nth-child(2):not([colspan])::before{content:"Date"}
@@ -333,6 +333,7 @@ body.no-be #v-entry tr.e,body.no-st #v-sticker tr.e{display:none}
 #v-entry table.grid td:nth-child(5):not([colspan])::before{content:"Batch No"}
 #v-entry table.grid td:nth-child(6):not([colspan])::before{content:"PKG Qty"}
 #v-entry table.grid td:nth-child(7):not([colspan])::before{content:"Status"}
+#v-entry table.grid td:nth-child(8):not([colspan])::before{content:"Remarks"}
 #v-sticker table.grid td:nth-child(1):not([colspan])::before{content:"Date"}
 #v-sticker table.grid td:nth-child(2):not([colspan])::before{content:"Batch No"}
 #v-sticker table.grid td:nth-child(3):not([colspan])::before{content:"Shift"}
@@ -433,14 +434,15 @@ body.mod-loading main{max-width:none;padding:0}
  </div>
  <div class="card"><div class="scroll">
   <table class="grid">
-   <colgroup><col style="width:66px"><col style="width:132px"><col style="width:66px"><col><col style="width:19%"><col style="width:108px"><col style="width:112px"><col style="width:140px"></colgroup>
-   <thead><tr><th>Serial</th><th>Date</th><th>Shift</th><th>Receiver Name</th><th>Batch No</th><th class="num">PKG Qty</th><th>Status</th><th></th></tr></thead>
+   <colgroup><col style="width:66px"><col style="width:132px"><col style="width:66px"><col><col style="width:19%"><col style="width:108px"><col style="width:112px"><col style="width:17%"><col style="width:140px"></colgroup>
+   <thead><tr><th>Serial</th><th>Date</th><th>Shift</th><th>Receiver Name</th><th>Batch No</th><th class="num">PKG Qty</th><th>Status</th><th>Remarks</th><th></th></tr></thead>
    <tbody><tr class="e">
     <td id="e-serial" class="muted"></td><td id="e-date"></td><td id="e-shift"></td>
     <td><input id="e-rec" list="rcv" autocomplete="off" placeholder="Enter name"><datalist id="rcv"></datalist></td>
     <td><input id="e-bn" autocomplete="off" placeholder="Batch No"></td>
     <td><input id="e-pkg" inputmode="numeric" autocomplete="off" placeholder="0" style="text-align:right"></td>
     <td id="e-status"><span class="muted">—</span></td>
+    <td><input id="e-rem" autocomplete="off" placeholder="(optional)"></td>
     <td><button class="pri" id="e-save" style="width:100%">Save</button></td>
    </tr></tbody>
    <tbody id="e-rows"></tbody>
@@ -532,7 +534,7 @@ body.mod-loading main{max-width:none;padding:0}
  </div>
  <div class="card"><div class="scroll">
   <table class="grid">
-   <thead><tr><th>Serial</th><th>Date</th><th>Shift</th><th>Receiver Name</th><th>Batch No</th><th class="num">PKG</th><th>Status</th><th>Time</th><th id="f-act" style="display:none">Admin</th></tr></thead>
+   <thead><tr><th>Serial</th><th>Date</th><th>Shift</th><th>Receiver Name</th><th>Batch No</th><th class="num">PKG</th><th>Status</th><th>Remarks</th><th>Time</th><th id="f-act" style="display:none">Admin</th></tr></thead>
    <tbody id="f-rows"></tbody>
   </table></div>
   <div id="f-empty" class="empty" style="display:none">No data</div>
@@ -1128,7 +1130,7 @@ const withStatus=e=>Object.assign({},e,{status:statusOf(e)});
 const nextSerial=(date,shift)=>DB.entries.filter(e=>e.entry_date===date&&e.shift===shift).reduce((a,e)=>Math.max(a,e.serial),0)+1;
 function addEntry(receiver,batch,pkg){
   const t=new Date(),sd=shiftAndDate(t);
-  const e={id:newId(),serial:nextSerial(sd.date,sd.shift),entry_date:sd.date,shift:sd.shift,receiver,batch_no:batch,pkg_qty:pkg,created_at:t.toISOString()};
+  const e={id:newId(),serial:nextSerial(sd.date,sd.shift),entry_date:sd.date,shift:sd.shift,receiver,batch_no:batch,pkg_qty:pkg,remarks:$('#e-rem').value.trim(),created_at:t.toISOString()};
   DB.entries.push(e);
   if(!persist()){DB.entries.pop();throw new Error('save')}
   return withStatus(e);
@@ -1315,7 +1317,7 @@ function loadEntries(){
     tr.appendChild(el('td','mid',e.serial));tr.appendChild(el('td','',fmtDate(e.entry_date)));
     const s=el('td');s.appendChild(el('span','shift s'+e.shift,e.shift));tr.appendChild(s);
     tr.appendChild(el('td','',e.receiver));tr.appendChild(el('td','',e.batch_no));tr.appendChild(el('td','num',e.pkg_qty));
-    tr.appendChild(STAT_CELL(e.status));
+    tr.appendChild(STAT_CELL(e.status));tr.appendChild(el('td','',e.remarks||''));
     const a=el('td','mid'),d=el('button','del','Delete');let t=null;
     const until=new Date(e.created_at).getTime()+LIM.batch*60000;
     d.onclick=()=>{if(!isAdmin()&&Date.now()>=until){msg('#e-msg','Cannot delete after '+LIM.batch+' minutes','err');return}
@@ -1349,7 +1351,7 @@ function save(){
   let j;try{j=addEntry(receiver,batch,+pkg)}catch(e){msg('#e-msg','Could not save. Browser storage may be full; take a backup and clear old data.','err');return}
   try{localStorage.setItem('lastReceiver',receiver)}catch(e){}
   msg('#e-msg','Saved: serial '+j.serial+' | '+j.batch_no+' | '+j.pkg_qty+' PKG'+(j.status?' | '+STAT[j.status]+' batch':''),'ok');
-  bn.value='';pk.value='';ack='';paintStatus('');freshId=j.id;tick();render();freshId=null;bn.focus();
+  bn.value='';pk.value='';$('#e-rem').value='';ack='';paintStatus('');freshId=j.id;tick();render();freshId=null;bn.focus();
 }
 rec.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bn.focus()}});
 bn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pk.focus()}});
@@ -1664,7 +1666,7 @@ function loadRecords(){
     tr.appendChild(el('td','mid',e.serial));tr.appendChild(el('td','',fmtDate(e.entry_date)));
     const s=el('td');s.appendChild(el('span','shift s'+e.shift,e.shift));tr.appendChild(s);
     tr.appendChild(el('td','',e.receiver));tr.appendChild(el('td','',e.batch_no));tr.appendChild(el('td','num',e.pkg_qty));
-    tr.appendChild(STAT_CELL(e.status));tr.appendChild(el('td','muted',time12(new Date(e.created_at))));
+    tr.appendChild(STAT_CELL(e.status));tr.appendChild(el('td','',e.remarks||''));tr.appendChild(el('td','muted',time12(new Date(e.created_at))));
     if(can('be_edit')||can('be_del')){const a=el('td'),until=new Date(e.created_at).getTime()+LIM.batch*60000;
       if(can('be_edit'))a.appendChild(editBtn(()=>editEntry(e.id)));
       if(isAdmin()||(can('be_del')&&Date.now()<until)){const d=el('button','del','Delete');if(!isAdmin())d.dataset.until=until;
@@ -1688,9 +1690,9 @@ function saveXlsx(name,sheet,aoa,widths,filter){
 }
 $('#f-xlsx').onclick=()=>{
   const lab={urgent:'Urgent',debunia:'Debonair',old:'Old','':''};
-  const aoa=[['Serial','Date','Shift','Receiver Name','Batch No','PKG','Status','Time']];
-  queryEntries(filt()).forEach(e=>aoa.push([e.serial,fmtDate(e.entry_date),e.shift,e.receiver,e.batch_no,e.pkg_qty,lab[e.status],time12(new Date(e.created_at))]));
-  saveXlsx('Records_'+stamp()+'.xlsx','Records',aoa,[9,12,7,22,16,8,10,10],true);
+  const aoa=[['Serial','Date','Shift','Receiver Name','Batch No','PKG','Status','Remarks','Time']];
+  queryEntries(filt()).forEach(e=>aoa.push([e.serial,fmtDate(e.entry_date),e.shift,e.receiver,e.batch_no,e.pkg_qty,lab[e.status],e.remarks||'',time12(new Date(e.created_at))]));
+  saveXlsx('Records_'+stamp()+'.xlsx','Records',aoa,[9,12,7,22,16,8,10,30,10],true);
 };
 
 /* ---------- Summary: by date and receiver, total PKG and batches ---------- */
@@ -1812,7 +1814,7 @@ const VIEW_PERM={entry:['be','be_view','be_edit','be_del'],sticker:['st','st_vie
 const allowed=v=>v==='home'||(v==='users'?isAdmin():(VIEW_PERM[v]||[]).some(can));
 function ask(title,fields,done){
   $('#ed-t').textContent=title;$('#ed-err').textContent='';
-  const inputs=fields.map(([label,value,type])=>{const l=el('label','',label),i=el('input');i.type=type||'text';i.value=value;i.autocomplete='off';l.appendChild(i);return l});
+  const inputs=fields.map(([label,value,type,ro])=>{const l=el('label','',label),i=el('input');i.type=type||'text';i.value=value;i.autocomplete='off';if(ro){i.readOnly=true;i.style.opacity='.6';i.title='Only admin can change this'}l.appendChild(i);return l});
   $('#ed-f').replaceChildren(...inputs);
   onOk=()=>done(inputs.map(l=>l.querySelector('input').value.trim()));
   $('#ed').showModal();
@@ -1943,11 +1945,11 @@ function saveRow(row,changes){
 }
 function editEntry(id){
   const r=DB.entries.find(x=>x.id===id);if(!can('be_edit')||!r)return;
-  ask('Edit Batch Card entry',[['Receiver name',r.receiver],['Batch No',r.batch_no],['PKG Qty',String(r.pkg_qty)]],([name,b,q])=>{
-    const row=DB.entries.find(x=>x.id===id),batch=normB(digits(b)),pkg=+digits(q);
+  ask('Edit Batch Card entry',[['Receiver name',r.receiver],['Batch No',r.batch_no,'text',!isAdmin()],['PKG Qty',String(r.pkg_qty)],['Remarks',r.remarks||'']],([name,b,q,rem])=>{
+    const row=DB.entries.find(x=>x.id===id),batch=isAdmin()?normB(digits(b)):row&&row.batch_no,pkg=+digits(q);
     if(!can('be_edit')||!row)return'This entry cannot be edited now';
     if(!name||!batch||!Number.isInteger(pkg)||pkg<1)return'Fill in name, batch number and PKG quantity';
-    return saveRow(row,{receiver:name,batch_no:batch,pkg_qty:pkg})});
+    return saveRow(row,{receiver:name,batch_no:batch,pkg_qty:pkg,remarks:rem})});
 }
 function editSticker(id){
   const r=DB.stickers.find(x=>x.id===id);if(!can('st_edit')||!r)return;
@@ -1982,7 +1984,7 @@ function paintFind(){
     if(pr){const t=el('p');t.appendChild(el('span','tag '+pr.type,STAT[pr.type]));c.appendChild(t)}
     wrap.appendChild(c);
     const g=el('div','fgrid');
-    g.appendChild(fpanel('Batch Card',got,[['Date',e=>fmtDate(e.entry_date)],['Shift',e=>e.shift],['Time',e=>time12(new Date(e.created_at))],['Receiver',e=>e.receiver],['PKG',e=>e.pkg_qty,'num']],'Received','Not received',got.length?'ok':'no'));
+    g.appendChild(fpanel('Batch Card',got,[['Date',e=>fmtDate(e.entry_date)],['Shift',e=>e.shift],['Time',e=>time12(new Date(e.created_at))],['Receiver',e=>e.receiver],['PKG',e=>e.pkg_qty,'num'],['Remarks',e=>e.remarks||'']],'Received','Not received',got.length?'ok':'no'));
     g.appendChild(fpanel('Sticker',st,[['Date',e=>fmtDate(e.entry_date)],['Shift',e=>e.shift],['Time',e=>e.created_at?time12(new Date(e.created_at)):e.time],['Name',e=>e.name],['Remarks',e=>e.remarks||'']],'Printed','Not printed',st.length?'ok':got.length?'wait':'no'));
     wrap.appendChild(g);box.appendChild(wrap);
   });
