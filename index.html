@@ -151,7 +151,7 @@ body.locked #login{display:flex}body.locked .top,body.locked main{display:none}
 body.no-xl #k-xlsx,body.no-xl #ks-xlsx,body.no-xl #f-xlsx,body.no-xl #s-xlsx{display:none}
 body.no-pr_edit #v-priority textarea,body.no-pr_edit #v-priority button[data-type],body.no-pr_edit #v-priority button[data-clear],body.no-pr_edit #v-priority .pill button,body.no-pr_edit #x-pick{display:none}
 body.no-st_uneven #k-ut,body.no-st_uneven #k-uadd,body.no-st_uneven #k-uclr{display:none}
-body.no-admin #cl-box,body.no-admin #k-uclr,body.no-admin #v-priority button[data-clear],body.no-admin #v-priority .pill button,body.no-admin #ar-box,body.no-admin #b-save,body.no-admin #b-load{display:none}
+body.no-admin #nm-box,body.no-admin #cl-box,body.no-admin #k-uclr,body.no-admin #v-priority button[data-clear],body.no-admin #v-priority .pill button,body.no-admin #ar-box,body.no-admin #b-save,body.no-admin #b-load{display:none}
 /* ===== Professional theme ===== */
 :root{--bg:#F1F4F8;--ink:#0F1B2D;--muted:#64748B;--line:#DDE3EA;--line2:#EDF1F5;--accent:#0E7490;--navy:#0B1B2E;--navy2:#14416B;--shadow:0 1px 2px rgba(15,27,45,.05),0 8px 24px rgba(15,27,45,.06);--logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5v8l9 5 9-5z'/%3E%3Cpath d='M3 8l9 5 9-5M12 13v8'/%3E%3C/svg%3E")}
 body{min-height:100vh;background:radial-gradient(1100px 420px at 90% -8%,#D6E8F1 0,transparent 62%) no-repeat fixed,var(--bg);font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
@@ -405,6 +405,14 @@ body.mod-loading main{max-width:none;padding:0}
 </section>
 
 <section id="v-users">
+ <div class="card pbox" id="nm-box" style="margin-bottom:16px">
+  <h2>Correct names (Admin)</h2>
+  <p><label>List <select id="nm-tab"><option value="be">Batch Card</option><option value="st">Sticker</option></select></label>
+   <label>Wrong name <select id="nm-old"></select></label>
+   <label>Correct name <input type="text" id="nm-new" autocomplete="off"></label>
+   <button type="button" id="nm-go">Change</button></p>
+  <div id="nm-msg" class="msg" role="status"></div>
+ </div>
  <div class="card pbox" id="cl-box" style="margin-bottom:16px;border-top:5px solid var(--urgent)">
   <h2 style="color:var(--urgent)">Delete old data (Admin)</h2>
   <p><label>Delete records dated before <input type="date" id="cl-date"></label></p>
@@ -440,7 +448,7 @@ body.mod-loading main{max-width:none;padding:0}
    <thead><tr><th>Serial</th><th>Date</th><th>Shift</th><th>Receiver Name</th><th>Batch No</th><th class="num">PKG Qty</th><th>Status</th><th>Remarks</th><th></th></tr></thead>
    <tbody><tr class="e">
     <td id="e-serial" class="muted"></td><td id="e-date"></td><td id="e-shift"></td>
-    <td><input id="e-rec" list="rcv" autocomplete="off" placeholder="Enter name"><datalist id="rcv"></datalist></td>
+    <td><select id="e-rec" aria-label="Name" style="width:100%;min-height:38px"><option value="">Select name</option><option value="__new">+ New name…</option></select><datalist id="rcv"></datalist></td>
     <td><input id="e-bn" autocomplete="off" placeholder="Batch No"></td>
     <td><input id="e-pkg" inputmode="numeric" autocomplete="off" placeholder="0" style="text-align:right"></td>
     <td id="e-status"><span class="muted">—</span></td>
@@ -483,7 +491,7 @@ body.mod-loading main{max-width:none;padding:0}
     <td id="k-date"></td>
     <td><input id="k-bn" inputmode="numeric" autocomplete="off" placeholder="Batch No"></td>
     <td id="k-shift"></td>
-    <td><input id="k-rec" list="krcv" autocomplete="off" placeholder="Enter name"><datalist id="krcv"></datalist></td>
+    <td><select id="k-rec" aria-label="Name" style="width:100%;min-height:38px"><option value="">Select name</option><option value="__new">+ New name…</option></select><datalist id="krcv"></datalist></td>
     <td><input id="k-rm" autocomplete="off" placeholder="(optional)"></td>
     <td class="muted">—</td>
     <td><button class="pri" id="k-save" style="width:100%">Save</button></td>
@@ -1175,6 +1183,42 @@ function hdPaint(t){
   const s=$('#hd-shift');s.textContent=sd.shift+' Shift';s.className='shift s'+sd.shift;
 }
 let NOW=null;
+/* Names: one spelling style (Harun, not HARUN / harun), chosen from a dropdown */
+const tcase=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s.\-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+let PNAMES=[];
+const uniq=a=>[...new Set(a.map(tcase).filter(n=>/\p{L}/u.test(n)))].sort();
+let NS=[];
+const readNames=()=>{PNAMES=uniq(DB.entries.map(e=>e.receiver));NS=uniq([...DB.stickers,...ARCM].map(e=>e.name))};
+function setName(sel,v){
+  const own=sel.id==='k-rec'?NS:PNAMES,list=v&&!own.includes(v)?[...own,v].sort():own,key=list.join('|');
+  if(sel.dataset.list!==key){
+    const opt=(val,txt)=>{const o=el('option','',txt);o.value=val;return o};
+    sel.replaceChildren(opt('','Select name'),...list.map(n=>opt(n,n)),opt('__new','+ New name…'));sel.dataset.list=key;
+  }
+  sel.value=v;
+}
+['#e-rec','#k-rec'].forEach(id=>{
+  const sel=$(id);let before='';
+  sel.addEventListener('focus',()=>before=sel.value);
+  sel.addEventListener('change',()=>{
+    if(sel.value==='__new')setName(sel,tcase(prompt('Enter new name')||'')||before);
+    before=sel.value;if(sel.value)$(id==='#e-rec'?'#e-bn':'#k-bn').focus();
+  });
+});
+
+/* The receiver name stays for the whole shift: it follows the last saved entry of that shift. */
+function autoName(input,list,field,sd){
+  const key=sd.date+sd.shift,busy=document.activeElement===input;
+  if(input.dataset.shift!==key){if(busy)return;input.dataset.shift=key;setName(input,'');input.dataset.auto=''}
+  let last=null;
+  for(const e of list)if(e.entry_date===sd.date&&e.shift===sd.shift&&(!last||e.created_at>last.created_at))last=e;
+  const name=last?tcase(last[field]):'';
+  if(!busy)setName(input,input.value);
+  if(input.value===name){input.dataset.auto=name;return}
+  if(busy||input.value&&input.value!==input.dataset.auto)return; /* typed by hand */
+  setName(input,name);input.dataset.auto=name;
+}
+const autoNames=()=>{autoName($('#e-rec'),DB.entries,'receiver',NOW);autoName($('#k-rec'),DB.stickers,'name',sShiftDate(new Date()))};
 function tick(){
   const t=new Date(),sd=shiftAndDate(t),prev=NOW;
   NOW={date:sd.date,shift:sd.shift,next:nextSerial(sd.date,sd.shift)};
@@ -1183,6 +1227,7 @@ function tick(){
     if(prev&&view===prev.shift)view=NOW.shift;else if(view===null)view=NOW.shift;
     paintChips();render();
   }
+  autoNames();
 }
 
 
@@ -1293,8 +1338,9 @@ function route(){
   if(v==='sticker')setTimeout(()=>($('#k-rec').value?$('#k-bn'):$('#k-rec')).focus(),0);
   render();
   if(v.startsWith('sticker'))arLoadMonth();
+  if(v==='users'&&isAdmin())arLoadMonth().then(paintNames);
 }
-function render(){if(!NOW)return;paintEntryRow();loadEntries();paintSticker();loadStickerSummary();loadPriority();loadRecords();loadSummary();paintFind()}
+function render(){if(!NOW)return;readNames();if(!$('#nm-old').matches(':focus'))paintNames();autoNames();paintEntryRow();loadEntries();paintSticker();loadStickerSummary();loadPriority();loadRecords();loadSummary();paintFind()}
 window.addEventListener('hashchange',route);
 
 /* ---------- Entry page ---------- */
@@ -1349,7 +1395,7 @@ pk.addEventListener('input',()=>{const v=digits(pk.value).replace(/\D/g,'');if(v
 const bad=(t,f)=>{msg('#e-msg',t,'err');f.focus()};
 function save(){
   if(!can('be'))return;
-  const receiver=rec.value.trim().replace(/\s+/g,' '),batch=normB(digits(bn.value)),pkg=digits(pk.value).replace(/\D/g,'');
+  const receiver=tcase(rec.value),batch=normB(digits(bn.value)),pkg=digits(pk.value).replace(/\D/g,'');
   if(!receiver)return bad('Enter receiver name',rec);
   if(!batch)return bad('Enter batch number',bn);
   if(!pkg||+pkg<1)return bad('Enter PKG quantity',pk);
@@ -1435,7 +1481,7 @@ let kBusy=false;
 async function saveSticker(){
   if(kBusy)return;
   if(!can('st'))return;
-  const name=krec.value.trim().replace(/\s+/g,' '),batch=normB(digits(kbn.value)),extra=krm.value.trim().replace(/\s+/g,' ');
+  const name=tcase(krec.value),batch=normB(digits(kbn.value)),extra=krm.value.trim().replace(/\s+/g,' ');
   if(!batch)return kbad('Enter batch number',kbn);
   if(!name)return kbad('Enter name',krec);
   let prev=lastSticker(batch),re=false;
@@ -1495,7 +1541,7 @@ async function arLoadMonth(){
       if(error)throw error;out.push(...data);if(data.length<1000)break;
     }
     ARCM=out.map(arRow).reverse().sort((a,b)=>b.entry_date.localeCompare(a.entry_date));
-    paintSticker();loadStickerSummary();
+    readNames();autoNames();paintSticker();loadStickerSummary();
   }catch(e){console.error(e);msg('#k-msg','Could not load the uploaded data. Refresh to try again.','err')}
   finally{arBusy=false}
 }
@@ -1515,7 +1561,7 @@ function arParse(rows,from){
     const t=x[ct];let time='';
     if(typeof t==='number'){const m=Math.floor((t%1)*1440+.001);time=time12(new Date(2000,0,1,Math.floor(m/60),m%60))}
     if(!days.has(day))days.set(day,[]);
-    days.get(day).push({entry_date:day,batch_no:b,shift:String(x[cs]??'').trim().toUpperCase(),name:String(x[cn]??'').trim(),remarks:String(x[cr]??'').trim(),entry_time:time});
+    days.get(day).push({entry_date:day,batch_no:b,shift:String(x[cs]??'').trim().toUpperCase(),name:tcase(x[cn]),remarks:String(x[cr]??'').trim(),entry_time:time});
   }
   return{days,skipped};
 }
@@ -1552,6 +1598,40 @@ $('#ar-go').onclick=async()=>{
     msg('#ar-msg','Finished: '+done+' rows added','ok');arLoadMonth();
   }catch(e){console.error(e);msg('#ar-msg','Failed after '+done+' rows: '+(e.message||e)+'. Upload the same file again to continue.','err')}
   finally{btn.disabled=false;removeEventListener('beforeunload',stop)}
+};
+
+/* ---------- Admin: correct a name ---------- */
+function paintNames(){
+  const sel=$('#nm-old'),st=$('#nm-tab').value==='st',keep=sel.value,count={};
+  (st?[...DB.stickers,...ARCM].map(e=>e.name):DB.entries.map(e=>e.receiver)).forEach(n=>{n=tcase(n);if(n)count[n]=(count[n]||0)+1});
+  sel.replaceChildren(...Object.keys(count).sort().map(n=>{const o=el('option','',n+' ('+count[n]+')');o.value=n;return o}));
+  if(count[keep])sel.value=keep;
+}
+$('#nm-tab').onchange=paintNames;
+$('#nm-go').onclick=async()=>{
+  if(!isAdmin())return;
+  const st=$('#nm-tab').value==='st',old=$('#nm-old').value,name=tcase($('#nm-new').value),btn=$('#nm-go');
+  if(!old||!name)return msg('#nm-msg','Choose the wrong name and type the correct one','err');
+  if(!confirm('Change "'+old+'" to "'+name+'" in all '+(st?'Sticker':'Batch Card')+' records?'))return;
+  btn.disabled=true;
+  try{
+    DB=loadDB();const field=st?'name':'receiver';
+    (st?DB.stickers:DB.entries).forEach(e=>{if(tcase(e[field])===old)e[field]=name});
+    persist();
+    if(st){ /* uploaded Excel rows, in small steps */
+      const like=old.replace(/[\\%_]/g,'\\$&');
+      for(;;){
+        const{data,error}=await sb.from('sticker_archive').select('id').ilike('name',like).neq('name',name).limit(500);if(error)throw error;
+        if(!data.length)break;
+        const res=await sb.from('sticker_archive').update({name}).in('id',data.map(x=>x.id)).select('id');if(res.error)throw res.error;
+        if(!res.data.length)throw new Error('The database did not allow the change');
+        msg('#nm-msg','Changing...','warn');
+      }
+      ARCM.forEach(e=>{if(tcase(e.name)===old)e.name=name});
+    }
+    $('#nm-new').value='';msg('#nm-msg','Changed: '+old+' → '+name,'ok');
+  }catch(e){console.error(e);msg('#nm-msg','Not finished: '+(e.message||e)+'. Try again.','err')}
+  finally{btn.disabled=false;render();paintNames()}
 };
 
 /* ---------- Admin clean-up ---------- */
@@ -1615,7 +1695,7 @@ function ksProblem(f){
 function stickerSummaryRows(f){
   const rec={},g=zc(),byDate=f.by==='date';
   DB.stickers.concat(f.from?KSA.rows:ARCM).filter(e=>(!f.name||e.name.toLowerCase().includes(f.name))&&(!f.shift||e.shift===f.shift)&&(!f.from||e.entry_date>=f.from&&e.entry_date<=f.to)).forEach(e=>{
-    const k=byDate?e.entry_date:e.name.toLowerCase(),r=rec[k]=rec[k]||Object.assign({name:byDate?fmtDate(e.entry_date):e.name,k},zc());
+    const k=byDate?e.entry_date:e.name.toLowerCase(),r=rec[k]=rec[k]||Object.assign({name:byDate?fmtDate(e.entry_date):tcase(e.name),k},zc());
     addc(r,e);addc(g,e);
   });
   const out=Object.values(rec).sort((a,b)=>byDate?b.k.localeCompare(a.k):a.name.localeCompare(b.name)).map(r=>Object.assign({tot:false},r));
@@ -1738,7 +1818,7 @@ const sfilt=()=>({receiver:$('#s-rec').value.trim()});
 function summaryRows(f){
   const rec={},all=new Set();let gp=0;
   queryEntries(f).forEach(e=>{
-    const r=rec[e.receiver]=rec[e.receiver]||{pkg:0,b:new Set()};
+    const n=tcase(e.receiver),r=rec[n]=rec[n]||{pkg:0,b:new Set()};
     r.pkg+=e.pkg_qty;r.b.add(e.batch_no);gp+=e.pkg_qty;all.add(e.batch_no);
   });
   const out=Object.keys(rec).sort((a,b)=>a.localeCompare(b)).map(n=>({name:n,pkg:rec[n].pkg,b:rec[n].b.size,tot:false}));
@@ -1867,7 +1947,7 @@ function applyUser(){
 }
 function startSession(u){
   ME=u;try{sessionStorage.setItem(SES_KEY,u.id)}catch(e){}
-  applyUser();rec.value=u.name;krec.value=u.name;paintUsers();route();
+  applyUser();paintUsers();route();
 }
 function paintLogin(){
   const first=!loadUsers().length;
@@ -1987,7 +2067,7 @@ function editEntry(id){
     const row=DB.entries.find(x=>x.id===id),batch=isAdmin()?normB(digits(b)):row&&row.batch_no,pkg=+digits(q);
     if(!can('be_edit')||!row)return'This entry cannot be edited now';
     if(!name||!batch||!Number.isInteger(pkg)||pkg<1)return'Fill in name, batch number and PKG quantity';
-    return saveRow(row,{receiver:name,batch_no:batch,pkg_qty:pkg,remarks:rem})});
+    return saveRow(row,{receiver:tcase(name),batch_no:batch,pkg_qty:pkg,remarks:rem})});
 }
 function editSticker(id){
   const r=DB.stickers.find(x=>x.id===id);if(!can('st_edit')||!r)return;
@@ -1997,7 +2077,7 @@ function editSticker(id){
     if(!can('st_edit')||!row)return'This entry cannot be edited now';
     if(!batch||!name)return'Fill in batch number and name';
     const auto=[DB.uneven.includes(batch)?UNEVEN_TXT:'',parts.includes('REPRINT')?'REPRINT':''];
-    return saveRow(row,{batch_no:batch,name,remarks:[...auto,own].filter(Boolean).join(' | ')})});
+    return saveRow(row,{batch_no:batch,name:tcase(name),remarks:[...auto,own].filter(Boolean).join(' | ')})});
 }
 
 /* ---------- Find Batch ---------- */
@@ -2099,7 +2179,7 @@ $('#l-show').onchange=e=>{$('#l-pw').type=$('#l-pw2').type=e.target.checked?'tex
 /* ---------- Start ---------- */
 (function(){
   tick();
-  try{rec.value=localStorage.getItem('lastReceiver')||''}catch(e){}
+  
   paintChips();setInterval(tick,1000);
   paintLogin();
   let sid=null;try{sid=sessionStorage.getItem(SES_KEY)}catch(e){}
