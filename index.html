@@ -440,6 +440,7 @@ body.mod-loading main{max-width:none;padding:0}
 <section id="v-entry">
  <div class="bar">
   <div style="flex:1"><h1 style="margin:0">Batch Card Entry</h1></div>
+  <label style="margin:0">Date <input type="date" id="e-day"></label> <button type="button" id="e-alld">All dates</button>
   <div class="bar" id="chips" style="margin:0"></div>
  </div>
  <div class="card"><div class="scroll">
@@ -564,13 +565,17 @@ body.mod-loading main{max-width:none;padding:0}
 
 <section id="v-summary" class="cp">
  <div class="filters card">
+  <label>From date<input type="date" id="s-from"></label>
+  <label>To date<input type="date" id="s-to"></label>
+  <label>Shift<select id="s-shift"><option value="">All</option><option>A</option><option>B</option><option>C</option></select></label>
+  <label>View by<select id="s-by"><option value="name">Name</option><option value="date">Date</option></select></label>
   <label>Receiver<input type="text" id="s-rec" style="width:130px"></label>
   <button class="pri" id="s-go">Show</button>
   <button id="s-xlsx">Download Excel</button>
  </div>
  <div class="card" style="width:fit-content;max-width:100%"><div class="scroll">
   <table class="grid" style="width:auto;min-width:560px">
-   <thead><tr><th>Receiver</th><th class="num">Total PKG</th><th class="num">Batches</th></tr></thead>
+   <thead><tr><th id="s-h">Receiver</th><th class="num">Total PKG</th><th class="num">Batches</th></tr></thead>
    <tbody id="s-rows"></tbody>
   </table></div>
   <div id="s-empty" class="empty" style="display:none">No data</div>
@@ -1224,7 +1229,7 @@ function tick(){
   NOW={date:sd.date,shift:sd.shift,next:nextSerial(sd.date,sd.shift)};
   hdPaint(t);
   if(!prev||prev.shift!==NOW.shift||prev.date!==NOW.date){
-    if(prev&&view===prev.shift)view=NOW.shift;else if(view===null)view=NOW.shift;
+    if(prev&&view===prev.shift)view=NOW.shift;else if(view===null)view='';
     paintChips();render();
   }
   autoNames();
@@ -1362,10 +1367,13 @@ function summary(box,rows){
   box.replaceChildren();
   [['Total Cards',rows.length],['Total PKG',pkg],['Urgent',u],['Debonair',d],['Old',o]].forEach(([k,v])=>{const s=el('span');s.append(k+': ');s.appendChild(el('b','',v));box.appendChild(s)});
 }
+let eShow=300;
+$('#e-day').onchange=()=>{eShow=300;loadEntries()};
+$('#e-alld').onclick=()=>{$('#e-day').value='';eShow=300;loadEntries()};
 function loadEntries(){
-  const rows=DB.entries.filter(e=>e.entry_date===NOW.date&&(!view||e.shift===view)).map(withStatus).sort((a,b)=>b.shift.localeCompare(a.shift)||b.serial-a.serial);
+  const day=$('#e-day').value,rows=DB.entries.filter(e=>(!day||e.entry_date===day)&&(!view||e.shift===view)).map(withStatus).sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.shift.localeCompare(a.shift)||b.serial-a.serial);
   const tb=$('#e-rows');tb.replaceChildren();
-  rows.forEach(e=>{
+  rows.slice(0,eShow).forEach(e=>{
     const tr=el('tr',(e.status?'r-'+e.status:'')+(e.id===freshId?' fresh':''));
     tr.appendChild(el('td','mid',e.serial));tr.appendChild(el('td','',fmtDate(e.entry_date)));
     const s=el('td');s.appendChild(el('span','shift s'+e.shift,e.shift));tr.appendChild(s);
@@ -1379,8 +1387,12 @@ function loadEntries(){
     if(isAdmin())a.appendChild(d);
     else if(can('be_del')&&Date.now()<until){d.dataset.until=until;a.appendChild(d)}tr.appendChild(a);tb.appendChild(tr);
   });
+  if(rows.length>eShow){
+    const tr=el('tr'),td=el('td','mid'),more=el('button','','Show more ('+(rows.length-eShow)+' left)');
+    td.colSpan=9;more.onclick=()=>{eShow+=300;loadEntries()};td.appendChild(more);tr.appendChild(td);tb.appendChild(tr);
+  }
   $('#e-empty').style.display=rows.length?'none':'block';
-  summary($('#e-stats'),rows);
+  summary($('#e-stats'),rows.filter(e=>e.entry_date===(day||NOW.date))); /* totals: chosen day, else today */
 }
 function checkBatch(b){
   if(!b){paintStatus('');return null}
@@ -1814,19 +1826,24 @@ $('#f-xlsx').onclick=()=>{
 };
 
 /* ---------- Summary: by date and receiver, total PKG and batches ---------- */
-const sfilt=()=>({receiver:$('#s-rec').value.trim()});
+const sfilt=()=>{
+  const from=$('#s-from').value,to=$('#s-to').value; /* one date only = that single day */
+  return{receiver:$('#s-rec').value.trim(),from:from||to,to:to||from,shift:$('#s-shift').value,by:$('#s-by').value};
+};
 function summaryRows(f){
   const rec={},all=new Set();let gp=0;
-  queryEntries(f).forEach(e=>{
-    const n=tcase(e.receiver),r=rec[n]=rec[n]||{pkg:0,b:new Set()};
+  const byDate=f.by==='date';
+  queryEntries({receiver:f.receiver}).filter(e=>(!f.from||e.entry_date>=f.from&&e.entry_date<=f.to)&&(!f.shift||e.shift===f.shift)).forEach(e=>{
+    const n=byDate?e.entry_date:tcase(e.receiver),r=rec[n]=rec[n]||{pkg:0,b:new Set()};
     r.pkg+=e.pkg_qty;r.b.add(e.batch_no);gp+=e.pkg_qty;all.add(e.batch_no);
   });
-  const out=Object.keys(rec).sort((a,b)=>a.localeCompare(b)).map(n=>({name:n,pkg:rec[n].pkg,b:rec[n].b.size,tot:false}));
+  const out=Object.keys(rec).sort((a,b)=>byDate?b.localeCompare(a):a.localeCompare(b)).map(n=>({name:byDate?fmtDate(n):n,pkg:rec[n].pkg,b:rec[n].b.size,tot:false}));
   if(out.length)out.push({name:'Grand Total',pkg:gp,b:all.size,tot:true});
   return out;
 }
 function loadSummary(){
   if(!$('#v-summary').classList.contains('on'))return;
+  $('#s-h').textContent=$('#s-by').value==='date'?'Date':'Receiver';
   const rows=summaryRows(sfilt()),tb=$('#s-rows');tb.replaceChildren();
   rows.forEach(r=>{
     const tr=el('tr',r.tot?'tot':'');
@@ -1835,9 +1852,9 @@ function loadSummary(){
   $('#s-empty').style.display=rows.length?'none':'block';
 }
 $('#s-go').onclick=loadSummary;
-document.querySelectorAll('#v-summary .filters input').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')loadSummary()};i.onchange=loadSummary});
+document.querySelectorAll('#v-summary .filters input,#v-summary .filters select').forEach(i=>{i.onkeydown=e=>{if(e.key==='Enter')loadSummary()};i.onchange=loadSummary});
 $('#s-xlsx').onclick=()=>{
-  const aoa=[['Receiver','Total PKG','Batches']];
+  const aoa=[[$('#s-by').value==='date'?'Date':'Receiver','Total PKG','Batches']];
   summaryRows(sfilt()).forEach(r=>aoa.push([r.name,r.pkg,r.b]));
   saveXlsx('Summary_'+stamp()+'.xlsx','Summary',aoa,[24,12,12],false);
 };
