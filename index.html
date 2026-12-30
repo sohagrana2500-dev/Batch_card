@@ -344,9 +344,10 @@ body.no-be #v-entry tr.e,body.no-st #v-sticker tr.e{display:none}
 
 .shift.sG{background:#E2E8F0;color:#334155}
 
-/* several priority names are stacked so none is cut off */
+/* all priority names on one line, none cut off */
 table.grid td.stc,table.grid td#e-status{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;height:auto!important}
-td.stc .tag,#e-status .tag{display:block;width:max-content;margin:2px 0!important}
+td.stc .tag,#e-status .tag{display:inline-block;margin:0 4px 0 0!important}
+@media screen and (min-width:701px){table.grid td.stc,table.grid td#e-status{white-space:nowrap!important}}
 
 /* ===== Loading Schedule module ===== */
 .ic.e{background:linear-gradient(135deg,#C2410C,#FB923C)}
@@ -449,7 +450,7 @@ body.mod-loading main{max-width:none;padding:0}
  </div>
  <div class="card"><div class="scroll">
   <table class="grid">
-   <colgroup><col style="width:66px"><col style="width:132px"><col style="width:66px"><col><col style="width:19%"><col style="width:108px"><col style="width:112px"><col style="width:17%"><col style="width:140px"></colgroup>
+   <colgroup><col style="width:66px"><col style="width:132px"><col style="width:66px"><col style="width:190px"><col><col style="width:96px"><col style="width:236px"><col style="width:13%"><col style="width:128px"></colgroup>
    <thead><tr><th>Serial</th><th>Date</th><th>Shift</th><th>Receiver Name</th><th>Batch No</th><th class="num">PKG Qty</th><th>Status</th><th>Remarks</th><th></th></tr></thead>
    <tbody><tr class="e">
     <td id="e-serial" class="muted"></td><td id="e-date"></td><td id="e-shift"></td>
