@@ -1785,7 +1785,7 @@ $('#x-file').onchange=e=>{
     DB.priority=[];
     ['old','debunia','urgent'].forEach(t=>{if(agg[t])addPriority('',t,agg[t].join('\n'),true)});
     DB.prFile=f.name;persist();
-    msg('#x-msg','New list loaded (old list removed): Urgent '+(agg.urgent||[]).length+', Debonair '+(agg.debunia||[]).length+', Old '+(agg.old||[]).length,'ok');
+    msg('#x-msg','New list loaded (old list removed): Urgent '+(agg.urgent||[]).length+', Debonair '+(agg.debunia||[]).length+', Old '+(agg.old||[]).length+' | Batches in 2 or more lists: '+Object.values(DB.priority.reduce((m,p)=>(m[p.batch]=(m[p.batch]||0)+1,m),{})).filter(n=>n>1).length,'ok');
     render();
   }catch(x){msg('#x-msg','Could not read the file','err')}e.target.value=''};
   r.readAsArrayBuffer(f);
