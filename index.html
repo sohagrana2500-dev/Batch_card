@@ -344,6 +344,10 @@ body.no-be #v-entry tr.e,body.no-st #v-sticker tr.e{display:none}
 
 .shift.sG{background:#E2E8F0;color:#334155}
 
+/* several priority names are stacked so none is cut off */
+table.grid td.stc,table.grid td#e-status{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;height:auto!important}
+td.stc .tag,#e-status .tag{display:block;width:max-content;margin:2px 0!important}
+
 /* ===== Loading Schedule module ===== */
 .ic.e{background:linear-gradient(135deg,#C2410C,#FB923C)}
 body.mod-loading main{max-width:none;padding:0}
@@ -1133,7 +1137,7 @@ const stTags=list=>PORD.filter(t=>list.some(p=>p.type===t)).join(' ');
 const stList=st=>st?st.split(' '):[];
 const stNames=st=>stList(st).map(t=>STAT[t]).join(', ');
 const stSpans=st=>stList(st).map(t=>{const x=el('span','tag '+t,STAT[t]);x.style.margin='1px 3px 1px 0';return x});
-const STAT_CELL=st=>{const td=el('td');td.append(...stSpans(st));return td};
+const STAT_CELL=st=>{const td=el('td','stc');td.append(...stSpans(st));return td};
 function msg(id,t,c){const m=$(id);m.textContent=t||'';m.className='msg '+(c||'')}
 
 /* ---------- Shift: A 06:00-14:00 | B 14:01-22:00 | C 22:01-05:59 ---------- */
