@@ -1128,7 +1128,12 @@ const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const time12=d=>{let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;return pad(h)+':'+pad(d.getMinutes())+' '+ap};
 const normB=s=>(s||'').trim().replace(/\s+/g,' ').toUpperCase();
 const digits=s=>s.replace(/[\u09E6-\u09EF]/g,c=>c.charCodeAt(0)-0x09E6);
-const STAT_CELL=st=>{const td=el('td');if(st)td.appendChild(el('span','tag '+st,STAT[st]));return td};
+const PORD=['urgent','debunia','old'];
+const stTags=list=>PORD.filter(t=>list.some(p=>p.type===t)).join(' ');
+const stList=st=>st?st.split(' '):[];
+const stNames=st=>stList(st).map(t=>STAT[t]).join(', ');
+const stSpans=st=>stList(st).map(t=>{const x=el('span','tag '+t,STAT[t]);x.style.margin='1px 3px 1px 0';return x});
+const STAT_CELL=st=>{const td=el('td');td.append(...stSpans(st));return td};
 function msg(id,t,c){const m=$(id);m.textContent=t||'';m.className='msg '+(c||'')}
 
 /* ---------- Shift: A 06:00-14:00 | B 14:01-22:00 | C 22:01-05:59 ---------- */
@@ -1145,7 +1150,7 @@ const KEY='batchcard_v1';
 let DB=loadDB();
 function loadDB(){return CLOUD.db}
 function persist(){CLOUD.db=DB;cloudFlushSoon();return true}
-const statusOf=e=>{const p=DB.priority.find(p=>p.batch===e.batch_no);return p?p.type:''};
+const statusOf=e=>stTags(DB.priority.filter(p=>p.batch===e.batch_no));
 const withStatus=e=>Object.assign({},e,{status:statusOf(e)});
 const nextSerial=(date,shift)=>DB.entries.filter(e=>e.entry_date===date&&e.shift===shift).reduce((a,e)=>Math.max(a,e.serial),0)+1;
 function addEntry(receiver,batch,pkg){
@@ -1172,7 +1177,7 @@ function queryEntries(f){
 function addPriority(date,type,text,replace){
   if(replace)DB.priority=DB.priority.filter(p=>p.type!==type);
   const list=[];text.split(/[\n\r,;\t]+/).forEach(x=>{const b=normB(digits(x));if(b&&!list.includes(b))list.push(b)});
-  list.forEach(b=>{const p=DB.priority.find(p=>p.batch===b);if(p)p.type=type;else DB.priority.push({id:newId(),date:'',batch:b,type})});
+  list.forEach(b=>{if(!DB.priority.some(p=>p.batch===b&&p.type===type))DB.priority.push({id:newId(),date:'',batch:b,type})});
   persist();return list.length;
 }
 function delPriority(id){DB.priority=DB.priority.filter(p=>p.id!==id);persist()}
@@ -1356,14 +1361,14 @@ function paintEntryRow(){
   $('#e-shift').replaceChildren(el('span','shift s'+NOW.shift,NOW.shift));
   $('#rcv').replaceChildren(...receivers().map(n=>{const o=el('option');o.value=n;return o}));
 }
-function paintStatus(st){$('#e-status').replaceChildren(st?el('span','tag '+st,STAT[st]):el('span','muted','—'))}
+function paintStatus(st){$('#e-status').replaceChildren(...(st?stSpans(st):[el('span','muted','—')]))}
 function paintChips(){
   const box=$('#chips');box.replaceChildren();
   [['A','Shift A'],['B','Shift B'],['C','Shift C'],['','All Shifts']].forEach(([v,t])=>{
     const b=el('button','chip'+(view===v?' on':''),t);b.onclick=()=>{view=v;paintChips();loadEntries()};box.appendChild(b)});
 }
 function summary(box,rows){
-  const pkg=rows.reduce((a,r)=>a+r.pkg_qty,0),u=rows.filter(r=>r.status==='urgent').length,d=rows.filter(r=>r.status==='debunia').length,o=rows.filter(r=>r.status==='old').length;
+  const pkg=rows.reduce((a,r)=>a+r.pkg_qty,0),u=rows.filter(r=>stList(r.status).includes('urgent')).length,d=rows.filter(r=>stList(r.status).includes('debunia')).length,o=rows.filter(r=>stList(r.status).includes('old')).length;
   box.replaceChildren();
   [['Total Cards',rows.length],['Total PKG',pkg],['Urgent',u],['Debonair',d],['Old',o]].forEach(([k,v])=>{const s=el('span');s.append(k+': ');s.appendChild(el('b','',v));box.appendChild(s)});
 }
@@ -1374,7 +1379,7 @@ function loadEntries(){
   const day=$('#e-day').value,rows=DB.entries.filter(e=>(!day||e.entry_date===day)&&(!view||e.shift===view)).map(withStatus).sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.shift.localeCompare(a.shift)||b.serial-a.serial);
   const tb=$('#e-rows');tb.replaceChildren();
   rows.slice(0,eShow).forEach(e=>{
-    const tr=el('tr',(e.status?'r-'+e.status:'')+(e.id===freshId?' fresh':''));
+    const tr=el('tr',(e.status?'r-'+stList(e.status)[0]:'')+(e.id===freshId?' fresh':''));
     tr.appendChild(el('td','mid',e.serial));tr.appendChild(el('td','',fmtDate(e.entry_date)));
     const s=el('td');s.appendChild(el('span','shift s'+e.shift,e.shift));tr.appendChild(s);
     tr.appendChild(el('td','',e.receiver));tr.appendChild(el('td','',e.batch_no));tr.appendChild(el('td','num',e.pkg_qty));
@@ -1415,7 +1420,7 @@ function save(){
   if(prev&&ack!==batch){ack=batch;msg('#e-msg','This batch was entered before ('+fmtDate(prev.entry_date)+', Shift '+prev.shift+', serial '+prev.serial+'). Press Enter again to save anyway.','warn');pk.focus();return}
   let j;try{j=addEntry(receiver,batch,+pkg)}catch(e){msg('#e-msg','Could not save. Browser storage may be full; take a backup and clear old data.','err');return}
   try{localStorage.setItem('lastReceiver',receiver)}catch(e){}
-  msg('#e-msg','Saved: serial '+j.serial+' | '+j.batch_no+' | '+j.pkg_qty+' PKG'+(j.status?' | '+STAT[j.status]+' batch':''),'ok');
+  msg('#e-msg','Saved: serial '+j.serial+' | '+j.batch_no+' | '+j.pkg_qty+' PKG'+(j.status?' | '+stNames(j.status)+' batch':''),'ok');
   bn.value='';pk.value='';$('#e-rem').value='';ack='';paintStatus('');freshId=j.id;tick();render();freshId=null;bn.focus();
 }
 rec.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bn.focus()}});
@@ -1450,7 +1455,7 @@ function paintSticker(){
   const dupN={};DB.stickers.concat(ARCM).forEach(x=>{dupN[x.batch_no]=(dupN[x.batch_no]||0)+1});
   const tb=$('#k-rows');tb.replaceChildren();
   rows.forEach(e=>{
-    const pt=prioOf(e.batch_no),tr=el('tr',(pt?'r-'+pt:'')+(e.id===kFresh?' fresh':''));
+    const pt=prioOf(e.batch_no),tr=el('tr',(pt?'r-'+stList(pt)[0]:'')+(e.id===kFresh?' fresh':''));
     tr.appendChild(el('td','',fmtDate(e.entry_date)));
     const bt=el('td');
     if(dupN[e.batch_no]>1){const ch=el('span','dupb',e.batch_no);ch.title='Duplicate batch - entered '+dupN[e.batch_no]+' times';ch.appendChild(el('i','','\u00d7'+dupN[e.batch_no]));bt.appendChild(ch)}else bt.textContent=e.batch_no;
@@ -1471,7 +1476,7 @@ function paintSticker(){
     tr.appendChild(a);tb.appendChild(tr);
   });
   ARCM.slice(0,arShow).forEach(e=>{
-    const pt=prioOf(e.batch_no),tr=el('tr',pt?'r-'+pt:'');
+    const pt=prioOf(e.batch_no),tr=el('tr',pt?'r-'+stList(pt)[0]:'');
     const bt=el('td');
     if(dupN[e.batch_no]>1){const ch=el('span','dupb',e.batch_no);ch.title='Duplicate batch - entered '+dupN[e.batch_no]+' times';ch.appendChild(el('i','','\u00d7'+dupN[e.batch_no]));bt.appendChild(ch)}else bt.textContent=e.batch_no;
     const sh=el('td');sh.appendChild(el('span','shift s'+e.shift,e.shift));
@@ -1531,7 +1536,7 @@ $('#k-uadd').onclick=()=>{
 $('#k-xlsx').onclick=()=>{
   const aoa=[['DATE','BATCH','SHIFT','NAME','REMARKS','TIME']];
   ARCM.slice().reverse().concat(DB.stickers.slice().sort((a,b)=>a.created_at.localeCompare(b.created_at)))
-    .forEach(e=>aoa.push([fmtDate(e.entry_date),e.batch_no,e.shift,e.name,[SIG[prioOf(e.batch_no)],e.remarks].filter(Boolean).join(' | '),e.created_at?time12(new Date(e.created_at)):e.time]));
+    .forEach(e=>aoa.push([fmtDate(e.entry_date),e.batch_no,e.shift,e.name,[stList(prioOf(e.batch_no)).map(t=>SIG[t]).join('+'),e.remarks].filter(Boolean).join(' | '),e.created_at?time12(new Date(e.created_at)):e.time]));
   saveXlsx('Sticker_'+stamp()+'.xlsx','Data',aoa,[12,12,7,16,34,10],true);
 };
 
@@ -1792,7 +1797,7 @@ function loadRecords(){
   if(!$('#v-records').classList.contains('on'))return;
   const all=queryEntries(filt()),rows=all.slice().reverse(),tb=$('#f-rows');tb.replaceChildren();
   rows.slice(0,RMAX).forEach(e=>{
-    const tr=el('tr',e.status?'r-'+e.status:'');
+    const tr=el('tr',e.status?'r-'+stList(e.status)[0]:'');
     tr.appendChild(el('td','mid',e.serial));tr.appendChild(el('td','',fmtDate(e.entry_date)));
     const s=el('td');s.appendChild(el('span','shift s'+e.shift,e.shift));tr.appendChild(s);
     tr.appendChild(el('td','',e.receiver));tr.appendChild(el('td','',e.batch_no));tr.appendChild(el('td','num',e.pkg_qty));
@@ -1821,7 +1826,7 @@ function saveXlsx(name,sheet,aoa,widths,filter){
 $('#f-xlsx').onclick=()=>{
   const lab={urgent:'Urgent',debunia:'Debonair',old:'Old','':''};
   const aoa=[['Serial','Date','Shift','Receiver Name','Batch No','PKG','Status','Remarks','Time']];
-  queryEntries(filt()).forEach(e=>aoa.push([e.serial,fmtDate(e.entry_date),e.shift,e.receiver,e.batch_no,e.pkg_qty,lab[e.status],e.remarks||'',time12(new Date(e.created_at))]));
+  queryEntries(filt()).forEach(e=>aoa.push([e.serial,fmtDate(e.entry_date),e.shift,e.receiver,e.batch_no,e.pkg_qty,stNames(e.status),e.remarks||'',time12(new Date(e.created_at))]));
   saveXlsx('Records_'+stamp()+'.xlsx','Records',aoa,[9,12,7,22,16,8,10,30,10],true);
 };
 
@@ -1873,13 +1878,12 @@ $('#b-file').onchange=e=>{
 function prioOf(b){
   const k=normB(digits(b||''));if(!k)return'';
   const g=DB.entries.filter(e=>normB(digits(e.batch_no))===k).pop();
-  const p=DB.priority.filter(p=>normB(digits(p.batch))===k).pop();
-  return p?p.type:'';
+  return stTags(DB.priority.filter(p=>normB(digits(p.batch))===k));
 }
 function flag(b){
   const t=prioOf(b),f=$('#k-flag');
-  f.className='flag '+t;
-  f.textContent=t?'⚠ '+STAT[t].toUpperCase()+' BATCH: '+normB(digits(b)):'';
+  f.className='flag '+(stList(t)[0]||'');
+  f.textContent=t?'⚠ '+stNames(t).toUpperCase()+' BATCH: '+normB(digits(b)):'';
 }
 kbn.addEventListener('input',()=>flag(kbn.value));
 
@@ -1889,7 +1893,7 @@ const isAuto=x=>x===UNEVEN_TXT||x==='REPRINT';
 function remarkCell(e,pt){
   const td=el('td','rm'),parts=e.remarks?e.remarks.split(' | '):[];
   const auto=parts.filter(isAuto),own=parts.filter(x=>!isAuto(x)).join(' | ');
-  if(pt){const g=el('span','sig '+pt,SIG[pt]);g.title=STAT[pt];td.appendChild(g)}
+  stList(pt).forEach(t=>{const g=el('span','sig '+t,SIG[t]);g.title=STAT[t];td.appendChild(g)});
   const text=el('span','',e.remarks);
   if(e.remarks.startsWith(UNEVEN_TXT)){text.style.color='#C00000';text.style.fontWeight='700'}
   td.appendChild(text);
@@ -2115,8 +2119,8 @@ function paintFind(){
     const got=DB.entries.filter(e=>bkey(e.batch_no)===b).reverse(),st=DB.stickers.filter(e=>bkey(e.batch_no)===b).reverse().concat(ARC[b]||[]);
     const wrap=el('div'),c=el('div','card res '+(st.length?'done':got.length?'wait':'no'));
     c.appendChild(el('h2','',b+': '+(st.length?'Sticker printed':got.length?'Received, sticker NOT printed':'NOT received yet')));
-    const pr=DB.priority.filter(p=>bkey(p.batch)===b).pop();
-    if(pr){const t=el('p');t.appendChild(el('span','tag '+pr.type,STAT[pr.type]));c.appendChild(t)}
+    const pr=stTags(DB.priority.filter(p=>bkey(p.batch)===b));
+    if(pr){const t=el('p');t.append(...stSpans(pr));c.appendChild(t)}
     wrap.appendChild(c);
     const g=el('div','fgrid');
     g.appendChild(fpanel('Batch Card',got,[['Date',e=>fmtDate(e.entry_date)],['Shift',e=>e.shift],['Time',e=>time12(new Date(e.created_at))],['Receiver',e=>e.receiver],['PKG',e=>e.pkg_qty,'num'],['Remarks',e=>e.remarks||'']],'Received','Not received',got.length?'ok':'no'));
