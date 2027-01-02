@@ -1199,7 +1199,8 @@ function hdPaint(t){
 }
 let NOW=null;
 /* Names: one spelling style (Harun, not HARUN / harun), chosen from a dropdown */
-const tcase=n=>String(n||'').trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s.\-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const TC=new Map();
+const tcase=n=>{let v=TC.get(n);if(v===undefined){v=String(n||'').trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s.\-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());TC.set(n,v)}return v};
 let PNAMES=[];
 const uniq=a=>[...new Set(a.map(tcase).filter(n=>/\p{L}/u.test(n)))].sort();
 let NS=[];
@@ -1355,7 +1356,10 @@ function route(){
   if(v.startsWith('sticker'))arLoadMonth();
   if(v==='users'&&isAdmin())arLoadMonth().then(paintNames);
 }
-function render(){if(!NOW)return;readNames();if(!$('#nm-old').matches(':focus'))paintNames();autoNames();paintEntryRow();loadEntries();paintSticker();loadStickerSummary();loadPriority();loadRecords();loadSummary();paintFind()}
+function render(){if(!NOW)return;readNames();if(!$('#nm-old').matches(':focus'))paintNames();autoNames();paintEntryRow();
+  const on=id=>{const x=document.getElementById(id);return!!x&&x.offsetParent!==null};
+  if(on('v-entry'))loadEntries();if(on('v-sticker'))paintSticker();if(on('v-sticker-summary'))loadStickerSummary();
+  if(on('v-priority'))loadPriority();if(on('v-records'))loadRecords();if(on('v-summary'))loadSummary();if(on('v-find'))paintFind()}
 window.addEventListener('hashchange',route);
 
 /* ---------- Entry page ---------- */
@@ -1459,7 +1463,7 @@ function paintSticker(){
   const rows=DB.stickers.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));
   const dupN={};DB.stickers.concat(ARCM).forEach(x=>{dupN[x.batch_no]=(dupN[x.batch_no]||0)+1});
   const tb=$('#k-rows');tb.replaceChildren();
-  rows.forEach(e=>{
+  rows.slice(0,kShow).forEach(e=>{
     const pt=prioOf(e.batch_no),tr=el('tr',(pt?'r-'+stList(pt)[0]:'')+(e.id===kFresh?' fresh':''));
     tr.appendChild(el('td','',fmtDate(e.entry_date)));
     const bt=el('td');
@@ -1480,6 +1484,10 @@ function paintSticker(){
     else if(can('st_del')&&Date.now()<until){d.dataset.until=until;a.appendChild(d)}
     tr.appendChild(a);tb.appendChild(tr);
   });
+  if(rows.length>kShow){
+    const tr=el('tr'),td=el('td','mid'),b=el('button','','Show more entries ('+(rows.length-kShow)+' left)');
+    td.colSpan=7;b.onclick=()=>{kShow+=300;paintSticker()};td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
+  }
   ARCM.slice(0,arShow).forEach(e=>{
     const pt=prioOf(e.batch_no),tr=el('tr',pt?'r-'+stList(pt)[0]:'');
     const bt=el('td');
@@ -1490,7 +1498,7 @@ function paintSticker(){
   });
   if(ARCM.length>arShow){
     const tr=el('tr'),td=el('td','mid'),b=el('button','','Show more ('+(ARCM.length-arShow)+' left)');
-    td.colSpan=7;b.onclick=()=>{arShow+=1000;paintSticker()};td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
+    td.colSpan=7;b.onclick=()=>{arShow+=300;paintSticker()};td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);
   }
   const all=rows.concat(ARCM);
   $('#k-empty').style.display=all.length?'none':'block';
@@ -1553,16 +1561,16 @@ async function arFind(b){
   const{data,error}=await sb.from('sticker_archive').select('*').eq('batch_no',b).order('entry_date',{ascending:false}).limit(50);
   if(error)throw error;return data.map(arRow);
 }
-let ARCM=[],arShow=500,arBusy=false;
+let ARCM=[],arShow=500,arBusy=false,arAt=0,kShow=Infinity;
 async function arLoadMonth(){
-  if(arBusy)return;arBusy=true;
+  if(arBusy||Date.now()-arAt<300000)return;arBusy=true;
   try{
     const from=sShiftDate(new Date()).date.slice(0,7)+'-01',out=[];
     for(let i=0;;i+=1000){
       const{data,error}=await sb.from('sticker_archive').select('*').gte('entry_date',from).order('id').range(i,i+999);
       if(error)throw error;out.push(...data);if(data.length<1000)break;
     }
-    ARCM=out.map(arRow).reverse().sort((a,b)=>b.entry_date.localeCompare(a.entry_date));
+    arAt=Date.now();ARCM=out.map(arRow).reverse().sort((a,b)=>b.entry_date.localeCompare(a.entry_date));
     readNames();autoNames();paintSticker();loadStickerSummary();
   }catch(e){console.error(e);msg('#k-msg','Could not load the uploaded data. Refresh to try again.','err')}
   finally{arBusy=false}
@@ -1617,7 +1625,7 @@ $('#ar-go').onclick=async()=>{
       msg('#ar-msg','Removing the previous data...','warn');
       const{error}=await sb.from('sticker_archive').delete().gte('id',id).lte('id',Math.min(id+4999,last));if(error)throw error;
     }
-    msg('#ar-msg','Finished: '+done+' rows added','ok');arLoadMonth();
+    msg('#ar-msg','Finished: '+done+' rows added','ok');arAt=0;arLoadMonth();
   }catch(e){console.error(e);msg('#ar-msg','Failed after '+done+' rows: '+(e.message||e)+'. Upload the same file again to continue.','err')}
   finally{btn.disabled=false;removeEventListener('beforeunload',stop)}
 };
@@ -1682,7 +1690,7 @@ $('#cl-go').onclick=async()=>{
     }
     msg('#cl-msg','Deleted '+n+' records','ok');
   }catch(e){console.error(e);msg('#cl-msg','Stopped after '+n+' records: '+(e.message||e)+'. Run it again to continue.','err')}
-  finally{btn.disabled=false;try{await cloudLoad();DB=loadDB();render()}catch(e){console.error(e)}}
+  finally{btn.disabled=false;arAt=0;arLoadMonth();try{await cloudLoad();DB=loadDB();render()}catch(e){console.error(e)}}
 };
 
 /* ---------- Sticker summary ---------- */
@@ -1880,10 +1888,11 @@ $('#b-file').onchange=e=>{
 };
 
 /* ---------- Priority sign on sticker entry ---------- */
+const NK=new Map();
+const nk=b=>{let v=NK.get(b);if(v===undefined){v=normB(digits(b||''));NK.set(b,v)}return v};
 function prioOf(b){
-  const k=normB(digits(b||''));if(!k)return'';
-  const g=DB.entries.filter(e=>normB(digits(e.batch_no))===k).pop();
-  return stTags(DB.priority.filter(p=>normB(digits(p.batch))===k));
+  const k=nk(b);if(!k)return'';
+  return stTags(DB.priority.filter(p=>nk(p.batch)===k));
 }
 function flag(b){
   const t=prioOf(b),f=$('#k-flag');
